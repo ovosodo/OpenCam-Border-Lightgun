@@ -2,9 +2,10 @@
 
 **An ordinary webcam becomes a light gun, thanks to a white border around the screen.**
 
-Classic light guns only worked on CRT televisions. Modern alternatives rely on infrared sensors, LEDs mounted around the screen or
-dedicated hardware. This project tries a different route: any USB webcam, fixed to the gun, and a **white border drawn around the game
-image**. Nothing else.
+Classic light guns only worked on CRT televisions. A well-known way to bring them to modern screens is the one used by the
+[Sinden Light Gun](https://en.wikipedia.org/wiki/Sinden_Light_Gun): a camera inside the gun and a white border on the screen. This project
+is an open-source, do-it-yourself take on that idea: **any USB webcam** fixed to the gun, a **white border drawn around the game image**, and
+a complete front end that sets up each emulator and game for you. No dedicated hardware, no infrared LEDs.
 
 ![The idea: white border, webcam view, homography](docs/img/idea.svg)
 
@@ -36,6 +37,17 @@ Measured in real play sessions with an HP TrueVision HD webcam at 30 frames per 
 - about **99% valid frames** (border found and aim computed) in the games tested;
 - **6-19 ms** of processing per frame;
 - in synthetic tests, mean on-screen error below half a pixel.
+
+## What makes it different
+
+The white-border principle is not new (see [Related projects](#related-projects)). What this project adds:
+
+- **any webcam**: tested with a cheap 30 fps laptop-class webcam, with automatic exposure tuning and webcam format probing;
+- **robust detection**: sub-pixel corners from line fitting, inner and outer border edges (eight corners) to reject wrong shapes,
+  border placed in the black bars of 4:3 games so it never covers the picture;
+- **a complete front end** for five emulators, each started with the right light-gun accessory and per-game controls;
+- **simple hardware**: the gun buttons come from an ordinary USB mouse taken apart;
+- **MIT licence**, Python and OpenCV, readable code.
 
 ## What the program does
 
@@ -127,6 +139,18 @@ The hardware is deliberately simple: a webcam, a three-button USB mouse taken ap
 - The maths knows where the webcam looks, not the barrel: if the webcam is mounted crooked the shot is offset. Calibration is planned.
 - Reflections, lamps or windows near the monitor can disturb detection.
 - Some Windows games ignore the simulated mouse.
+
+## Related projects
+
+Written from scratch; these projects were found afterwards and share the same or a similar principle:
+
+- [Sinden Light Gun](https://en.wikipedia.org/wiki/Sinden_Light_Gun): commercial light gun with a camera and a white screen border.
+- [cygun](https://github.com/Cynobs-repo/cygun): Python light gun for Windows with a USB webcam and a white frame around the monitor (GPL-3.0).
+- [sindenrs](https://github.com/schlarpc/sindenrs): clean-room driver in Rust for the Sinden gun, with a border-to-screen homography.
+- [Space Protector](https://courses.ece.cornell.edu/ece5990/ECE5725_Fall2018_Projects/lab_yp373_sl2737/index.html) (Cornell ECE5725):
+  Raspberry Pi camera gun that tracks a blue border with OpenCV.
+- [Boresight](https://github.com/Akay7/Boresight): computer-vision light gun with markers on the bezel.
+- IR-based alternatives: Wii-remote light guns, [OpenFIRE](https://github.com/TeamOpenFIRE) and GUN4IR, with infrared LEDs around the screen.
 
 ## Credits and licences
 
