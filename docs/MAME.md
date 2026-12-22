@@ -1,14 +1,14 @@
 # MAME
 
-`scripts\game_mame.bat` avvia tutto:
-1. genera `mame/artwork/<gioco>/default.lay`: vista grande quanto il monitor con il bordo bianco OpenCam sui lati e
-   lo schermo del gioco (4:3) centrato dentro il bordo con una fascia nera di separazione; il bordo fa parte dell'immagine di MAME, quindi si vede anche
-   in **schermo intero esclusivo**, senza ReShade né agganci;
-2. avvia MAME con `-artpath` (la cartella di MAME non viene modificata), `-view "OpenCam Border"` e
-   `-lightgun -lightgunprovider win32` (pistola attiva che segue il cursore di Windows);
-3. avvia il tracking in modalità gioco senza bordo a finestra (mouse assoluto, barra spaziatrice = grilletto,
-   Pausa = emergenza).
+`scripts\game_mame.bat` starts everything:
+1. generates `mame/artwork/<game>/default.lay`: a view as large as the monitor with the white OpenCam border on the sides and the game
+   screen (4:3) centred inside the border with a black separating band; the border is part of MAME's picture, so it is visible in
+   **exclusive full screen** too, without ReShade or hooks;
+2. starts MAME with `-artpath` (the MAME folder is not modified), `-view "OpenCam Border"` and `-lightgun -lightgunprovider win32`
+   (active light gun following the Windows cursor);
+3. starts tracking in game mode without the border window (absolute mouse, space bar = trigger, Pause = emergency stop).
 
-Configurazione (`config/default.json`, voce `"mame"`): percorso di `mame.exe`, nome del gioco (es. `ptblank`),
-argomenti aggiuntivi. Il layout usa lo spessore e il colore del bordo configurati.
-Giochi verticali: il layout è pensato per giochi orizzontali 4:3.
+Configuration (`config/default.json`, `"mame"` entry): path of `mame.exe`, game name (e.g. `ptblank`), extra arguments. The layout uses
+the configured border thickness and colour. Vertical games: the layout is designed for horizontal 4:3 games.
+
+The application (`start_app.bat`) does the same for every MAME game in the list.

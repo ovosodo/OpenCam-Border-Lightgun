@@ -1,25 +1,25 @@
-"""NES con Mesen. Mesen tiene le impostazioni accanto al suo exe: ne usiamo una copia in ROOT/emulators/mesen, con le nostre,
-così quello dell'utente non viene toccato. La pistola giusta (Zapper, Bandai, tavoletta) la sceglie Mesen dal suo archivio dei giochi;
-per quelli che non conosce vale la Zapper impostata qui. La mira non va corretta: Mesen la calcola sulla sua immagine."""
+"""NES with Mesen. Mesen keeps its settings next to its exe: we use a copy in ROOT/emulators/mesen, with ours,
+so the user's own one is not touched. Mesen picks the right gun (Zapper, Bandai, tablet) from its game database;
+for the games it does not know the Zapper set here applies. The aim needs no correction: Mesen computes it on its picture."""
 import json
 
 from app.emu_copy import own_copy
 from app.game_keys import ACTION_VK, COIN_VK, START_VK
 
-MENU_H = 50                           # in alto, sotto il puntatore, Mesen apre il suo menu: la mira si ferma prima (l'immagine è più giù)
+MENU_H = 50                           # at the top, under the pointer, Mesen opens its menu: the aim stops before it (the picture is lower)
 PAD = {"Start": START_VK, "Select": COIN_VK, "A": ACTION_VK, "B": ACTION_VK}
 SETTINGS = {
-    "ConfigUpgrade": 5,                                   # impostazioni già complete: niente configurazione guidata
-    # 4:3 a multipli interi: attorno all'immagine resta il nero dove va la cornice bianca
+    "ConfigUpgrade": 5,                                   # settings already complete: no setup wizard
+    # 4:3 at integer multiples: around the picture there is the black where the white border goes
     "Video": {"AspectRatio": "Standard", "FullscreenForceIntegerScale": True, "UseExclusiveFullscreen": False},
     "Input": {"HidePointerForLightGuns": False},
     "Nes": {"AutoConfigureInput": True,
-            # V vale A e B (granate) e anche Select, per scorrere i menu con la sola pistola
+            # V is A and B (grenades) and also Select, to scroll the menus with the gun alone
             "Port1": {"Type": "NesController", "Mapping1": PAD, "Mapping2": {"Select": ACTION_VK}},
             "Port2": {"Type": "NesZapper"}},
     "Preferences": {"SingleInstance": False, "AutomaticallyCheckForUpdates": False, "ConfirmExitResetPower": False,
                     "PauseWhenInBackground": True,
-                    "ShortcutKeys": [{"Shortcut": "Pause", "KeyCombination": {}, "KeyCombination2": {}}]},      # Esc chiude il gioco
+                    "ShortcutKeys": [{"Shortcut": "Pause", "KeyCombination": {}, "KeyCombination2": {}}]},      # Esc closes the game
 }
 
 

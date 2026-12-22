@@ -1,16 +1,16 @@
-"""Tema scuro: tutti i colori dell'interfaccia. Non è solo estetica: con lo sfondo scuro la webcam vede la cornice bianca
-intera (bordo esterno e interno) e riconosce lo schermo prima e con più certezza."""
+"""Dark theme: all interface colours. It is not just looks: with a dark background the webcam sees the whole white
+border (outer and inner edge) and recognises the screen sooner and with more certainty."""
 from tkinter import ttk
 
-BG, FIELD = "#1e1e1e", "#141414"                          # sfondo dei pannelli, sfondo di elenchi e caselle di testo
-HOVER, ON = "#383838", "#1f4e79"                          # sotto il mirino, acceso o selezionato
-TEXT, DIM, OFF = "#e8e8e8", "#9a9a9a", "#5a5a5a"          # testo, testo secondario, comandi spenti
-ICON, ACCENT, LINE = "#d0d0d0", "#5cb0ff", "#3c3c3c"      # icone, numeri e contorni in evidenza, linee
-KEY, TIP = "#303030", "#2b2b2b"                           # tasti disegnati, suggerimenti
+BG, FIELD = "#1e1e1e", "#141414"                          # panel background, background of lists and text boxes
+HOVER, ON = "#383838", "#1f4e79"                          # under the crosshair, on or selected
+TEXT, DIM, OFF = "#e8e8e8", "#9a9a9a", "#5a5a5a"          # text, secondary text, disabled commands
+ICON, ACCENT, LINE = "#d0d0d0", "#5cb0ff", "#3c3c3c"      # icons, highlighted numbers and outlines, lines
+KEY, TIP = "#303030", "#2b2b2b"                           # drawn keys, tooltips
 
 
 def apply(root):
-    """Da chiamare prima di creare gli elementi della finestra."""
+    """Call before creating the window elements."""
     for cls in ("Canvas", "Frame", "Label"):
         root.option_add(f"*{cls}.background", BG)
     root.option_add("*Label.foreground", TEXT)
@@ -19,7 +19,7 @@ def apply(root):
         root.option_add(f"*Text.{key}", value)
         root.option_add(f"*Entry.{key}", value)
     s = ttk.Style(root)
-    s.theme_use("clam")                                   # i temi di Windows non permettono di cambiare i colori
+    s.theme_use("clam")                                   # Windows themes do not allow changing the colours
     s.configure(".", background=BG, foreground=TEXT, fieldbackground=FIELD, troughcolor=FIELD, bordercolor=LINE,
                 lightcolor=BG, darkcolor=BG, focuscolor=BG, selectbackground=ON, selectforeground=TEXT, arrowcolor=ICON)
     s.map(".", foreground=[("disabled", OFF)])

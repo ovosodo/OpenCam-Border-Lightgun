@@ -1,5 +1,5 @@
-"""OpenCam Lightgun - applicazione (icona nella tray + finestra di controllo + elenco giochi MAME).
-Il tracking gira in background; la pistola comanda il mouse quando webcam, sensor bar e monitor sono verdi."""
+"""OpenCam Lightgun - application (tray icon + control window + MAME game list).
+Tracking runs in the background; the gun controls the mouse when webcam, sensor bar and monitor are green."""
 import sys
 import tkinter as tk
 
@@ -15,13 +15,13 @@ from overlay.monitor_manager import set_dpi_awareness
 
 def main():
     instance = SingleInstance()
-    if not instance.is_first:                  # gia' aperta: mostra quella finestra, senza toccare log e webcam
+    if not instance.is_first:                  # already open: show that window, without touching log and webcam
         instance.show_existing()
         return 0
     log = setup_logging(ROOT / "logs")
     cfg = load_config()
-    log.info("Avvio applicazione OpenCam Lightgun | Python %s", sys.version.split()[0])
-    set_dpi_awareness()                        # prima di creare finestre: coordinate in pixel reali
+    log.info("Starting OpenCam Lightgun application | Python %s", sys.version.split()[0])
+    set_dpi_awareness()                        # before creating windows: real pixel coordinates
     engine = Engine(cfg, log)
     engine.start()
     root = tk.Tk()
@@ -51,7 +51,7 @@ def main():
     win.on_quit = quit_all
     poll()
     root.mainloop()
-    log.info("Fine applicazione")
+    log.info("Application closed")
     return 0
 
 

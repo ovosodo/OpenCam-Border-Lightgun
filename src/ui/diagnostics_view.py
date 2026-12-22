@@ -1,22 +1,22 @@
-"""Finestra diagnostica: immagine webcam con quadrilatero, angoli, griglia dello
-schermo riproiettata, punto di mira e statistiche. I tasti sono elencati qui
-(OpenCV non ha tooltip: l'aiuto a schermo ne fa le veci)."""
+"""Diagnostics window: webcam image with quadrilateral, corners, reprojected screen
+grid, aim point and statistics. The keys are listed here
+(OpenCV has no tooltips: the on-screen help replaces them)."""
 import cv2
 import numpy as np
 
 from core.geometry import draw_warped_grid
 
-NAME = "OpenCam Diagnostica"
+NAME = "OpenCam Diagnostics"
 
 HELP_LINES = [
-    "q/ESC esci   h aiuto   b bordo on/off   [ ] spessore bordo",
-    "g griglia inclinata   p riquadro diagnostica nel bersaglio",
-    "m maschera   o soglia Otsu/fissa   , . soglia -/+",
-    "e r esposizione -/+   a auto   x ricerca esposizione   s impostazioni webcam",
-    "t bersaglio in primo piano on/off | sempre attivi: CTRL+ALT+Q esci, CTRL+ALT+F12 emergenza,",
-    "CTRL+ALT+X ricerca esposizione, CTRL+ALT+F focus tastiera sul bersaglio",
-    "f filtro One Euro   c angoli colorati   l log CSV   w salva config locale",
-    "INVIO/n passo successivo della guida   i guida on/off   v solo sensor bar (bordo spento)",
+    "q/ESC quit   h help   b border on/off   [ ] border thickness",
+    "g skewed grid   p diagnostics inset in the target",
+    "m mask   o Otsu/fixed threshold   , . threshold -/+",
+    "e r exposure -/+   a auto   x exposure search   s webcam settings",
+    "t target on top on/off | always active: CTRL+ALT+Q quit, CTRL+ALT+F12 emergency,",
+    "CTRL+ALT+X exposure search, CTRL+ALT+F keyboard focus on the target",
+    "f One Euro filter   c coloured corners   l CSV log   w save local config",
+    "ENTER/n next guide step   i guide on/off   v sensor bar only (border off)",
 ]
 
 
@@ -38,7 +38,7 @@ def draw_diag(frame, mask, det, st, screen_w, screen_h, n, lines, show_mask, sho
                 j = det.color_labels[(i - det.rotation) % 4]
                 tag += " " + (color_names[j] if j >= 0 else "?")
             put(img, tag, tuple(np.round(p).astype(int) + 8), 0.5, (0, 255, 0))
-    if st is not None and st.ok and st.H_screen2cam is not None:   # con la sola sensor bar non c'è
+    if st is not None and st.ok and st.H_screen2cam is not None:   # not available with the sensor bar alone
         S = np.diag([screen_w, screen_h, 1.0])
         draw_warped_grid(img, st.H_screen2cam @ S, n, (0, 200, 255), 1)
     h, w = img.shape[:2]

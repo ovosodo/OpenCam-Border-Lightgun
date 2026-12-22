@@ -1,7 +1,7 @@
-"""Genera reshade/OpenCamBorder.ini: preset ReShade che attiva Border.fx (SweetFX, MIT) con lo stesso
-spessore e colore del bordo configurato in OpenCam. Serve per i giochi/emulatori in schermo intero
-esclusivo, dove nessuna finestra può stare sopra: il bordo viene disegnato dentro il gioco.
-Uso: python tools/make_reshade_preset.py   (legge config/default.json + config/local.json)"""
+"""Generates reshade/OpenCamBorder.ini: a ReShade preset that enables Border.fx (SweetFX, MIT) with the same
+border thickness and colour configured in OpenCam. It is for games/emulators in exclusive full
+screen, where no window can stay on top: the border is drawn inside the game.
+Usage: python tools/make_reshade_preset.py   (reads config/default.json + config/local.json)"""
 import json
 import sys
 from pathlib import Path
@@ -31,7 +31,7 @@ def main():
     )
     out = ROOT / "reshade" / "OpenCamBorder.ini"
     out.write_text(text, encoding="utf-8")
-    print(f"Creato {out} (bordo {t:.0f} px, colore {b['color']})")
+    print(f"Created {out} (border {t:.0f} px, colour {b['color']})")
     return 0
 
 

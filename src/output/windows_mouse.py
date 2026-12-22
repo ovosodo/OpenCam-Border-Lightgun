@@ -1,6 +1,6 @@
-"""Input Engine: mouse assoluto Windows con SendInput (MOUSEEVENTF_ABSOLUTE | VIRTUALDESK).
-Coordinate del monitor bersaglio -> desktop virtuale normalizzato 0..65535 (gestisce più
-monitor e coordinate negative). Alcuni giochi ignorano gli eventi mouse sintetici."""
+"""Input Engine: Windows absolute mouse with SendInput (MOUSEEVENTF_ABSOLUTE | VIRTUALDESK).
+Target monitor coordinates -> normalised virtual desktop 0..65535 (handles several
+monitors and negative coordinates). Some games ignore synthetic mouse events."""
 import ctypes
 import os
 
@@ -17,7 +17,7 @@ class _MOUSEINPUT(ctypes.Structure):
 
 
 class _INPUT(ctypes.Structure):
-    # nell'unione di INPUT la MOUSEINPUT è la struttura più grande: basta lei
+    # in the INPUT union MOUSEINPUT is the largest structure: it is enough
     _fields_ = [("type", ctypes.c_ulong), ("mi", _MOUSEINPUT)]
 
 
@@ -26,7 +26,7 @@ class AbsoluteMouse:
         self.mon = monitor
         self.enabled = os.name == "nt"
         self.left_down = False
-        self.held = set()                     # pulsanti destro e centrale tenuti premuti
+        self.held = set()                     # right and middle buttons held down
         if os.name == "nt":
             gm = ctypes.windll.user32.GetSystemMetrics
             self.vx, self.vy, self.vw, self.vh = gm(76), gm(77), gm(78), gm(79)
@@ -38,7 +38,7 @@ class AbsoluteMouse:
         ctypes.windll.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT))
 
     def move(self, x, y):
-        """x, y in pixel del monitor bersaglio."""
+        """x, y in pixels of the target monitor."""
         if not self.enabled:
             return
         gx, gy = self.mon["x"] + x, self.mon["y"] + y
@@ -52,7 +52,7 @@ class AbsoluteMouse:
             self._send(MOUSEEVENTF_LEFTDOWN if down else MOUSEEVENTF_LEFTUP)
 
     def hold(self, names):
-        """Tiene premuti solo i pulsanti indicati ("right", "middle"): preme i nuovi e rilascia gli altri."""
+        """Keeps only the given buttons pressed ("right", "middle"): presses the new ones and releases the others."""
         for name in self.held ^ names:
             self._send(OTHERS[name][0 if name in names else 1])
         self.held = set(names)

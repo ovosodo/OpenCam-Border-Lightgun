@@ -9,6 +9,8 @@
   on where you aim; Time Crisis pedal on the right button.
 - **On-screen hints**: special controls written in the black bar next to the game, toggled by the **Hint** button.
 - Optional sensor bar toggle, log rotation (last 20 sessions), clean release archive (`make_release.bat`).
+- **Everything in English**: window, tooltips, messages, logs and code. Game lists move to `config/games.json` (the old
+  `config/giochi.json` is copied over automatically on the first start and left in place); `--game` replaces `--gioco`.
 - Real tests: Duck Hunt, House of the Dead 2, Point Blank, Resident Evil Survivor, about 93-99% valid frames.
 
 ## v0.7 — 2026-12-16
@@ -20,7 +22,7 @@
 - **Reliability**: single app instance, webcam reconnected automatically; `build_exe.bat` keeps user data in `Dist`.
 
 Real test: games started with the gun; average valid frames 99% in Point Blank and 81% in Alien 3. Covers are not included and can be
-downloaded again with the "Anteprime" (Covers) button.
+downloaded again with the Covers button.
 
 ## v0.6 — 2026-12-16
 Tray application with a tooltip-rich window: MAME game list (double click = start), MAME folder chosen at first start, active only with MAME

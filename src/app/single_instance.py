@@ -1,10 +1,10 @@
-"""Una sola copia dell'app alla volta: la seconda apertura mostra la finestra di quella già attiva e si chiude.
-Usa un evento di Windows con nome: chi lo crea per primo è l'app attiva, gli altri lo segnalano."""
+"""One copy of the app at a time: a second start shows the window of the running one and exits.
+Uses a named Windows event: whoever creates it first is the running app, the others signal it."""
 import ctypes
 import os
 
 ERROR_ALREADY_EXISTS = 183
-EVENT_NAME = "Local\\OpenCamLightgun_mostra_finestra"
+EVENT_NAME = "Local\\OpenCamLightgun_show_window"
 
 
 class SingleInstance:
@@ -18,14 +18,14 @@ class SingleInstance:
         self.k32.SetEvent.argtypes = [ctypes.c_void_p]
         self.k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
         ctypes.set_last_error(0)
-        self.handle = self.k32.CreateEventW(None, False, False, name)        # si azzera da solo dopo ogni lettura
+        self.handle = self.k32.CreateEventW(None, False, False, name)        # resets itself after every read
         self.is_first = ctypes.get_last_error() != ERROR_ALREADY_EXISTS
 
     def show_existing(self):
-        """Chiede all'app già attiva di mostrare la finestra (anche se è nella tray)."""
+        """Asks the running app to show its window (even if it is in the tray)."""
         ctypes.windll.user32.AllowSetForegroundWindow(ctypes.c_uint32(0xFFFFFFFF))
         self.k32.SetEvent(self.handle)
 
     def show_requested(self):
-        """True se un'altra apertura ha chiesto di mostrare la finestra."""
+        """True if another start asked to show the window."""
         return bool(self.handle) and self.k32.WaitForSingleObject(self.handle, 0) == 0

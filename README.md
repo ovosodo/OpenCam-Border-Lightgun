@@ -87,16 +87,13 @@ cd OpenCam-Border-Lightgun
 .\start_app.bat
 ```
 
-- `install.bat` creates the `.venv` environment, installs OpenCV and NumPy and runs the synthetic test, which must print `SUPERATO`
-  (passed).
+- `install.bat` creates the `.venv` environment, installs OpenCV and NumPy and runs the synthetic test, which must print `PASSED`.
 - `start_app.bat` installs pystray and Pillow if missing and starts the application.
 - `build_exe.bat` builds `Dist\OpenCamLightgun\` with PyInstaller: a self-contained folder with the executable.
 
-On first start you choose the MAME folder; **Cartella** (Folder) adds the other emulators, each with its games in a `ROMS` subfolder.
-Then point the webcam at the screen: when the lights are green the gun controls the mouse. If aiming does not lock, **Esposizione**
-(Exposure) tunes the webcam in about 15 seconds and **Salva** (Save) remembers it.
-
-The application interface and the detailed documentation in `docs/` are currently in Italian.
+On first start you choose the MAME folder; **Folder** adds the other emulators, each with its games in a `ROMS` subfolder. Then point
+the webcam at the screen: when the lights are green the gun controls the mouse. If aiming does not lock, **Exposure** tunes the webcam in
+about 15 seconds and **Save** remembers it. The full user manual is in [docs/MANUAL.md](docs/MANUAL.md).
 
 ## Main controls
 
@@ -129,7 +126,7 @@ The hardware is deliberately simple: a webcam, a three-button USB mouse taken ap
 | `scripts/` | test and diagnostic tools |
 | `reshade/` | border effect for games that cannot draw it themselves |
 | `config/default.json` | default settings |
-| `docs/` | manual, technical notes, third-party notices, 3D model (Italian) |
+| `docs/` | manual, technical notes, third-party notices, 3D model |
 
 ## Known limitations
 

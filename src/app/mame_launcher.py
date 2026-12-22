@@ -1,5 +1,5 @@
-"""Avvio di MAME con il bordo OpenCam disegnato da MAME (layout artwork, -artpath) e la pistola
-che segue il cursore di Windows. La cartella di MAME non viene modificata."""
+"""Starts MAME with the OpenCam border drawn by MAME (artwork layout, -artpath) and the gun
+following the Windows cursor. The MAME folder is not modified."""
 import subprocess
 from pathlib import Path
 
@@ -9,7 +9,7 @@ from tools.mame_layout import VIEW_NAME, write_layout
 
 
 def list_games(cfg):
-    """Nomi dei giochi nella cartella roms di MAME (file .zip / .7z / cartelle)."""
+    """Names of the games in the MAME roms folder (.zip / .7z files / folders)."""
     exe = cfg["mame"].get("exe") or ""
     if not exe or not Path(exe).is_file():
         return []
@@ -23,7 +23,7 @@ def list_games(cfg):
 def launch_mame(cfg, mon, game=None, log=print):
     mc = cfg["mame"]
     if not mc.get("exe") or not Path(mc["exe"]).is_file():
-        log("MAME non impostato: scegli la cartella di MAME dall'applicazione (pulsante 'Cartella')")
+        log("MAME not set: choose the MAME folder in the application ('Folder' button)")
         return None
     exe = Path(mc["exe"])
     game = game or mc["game"]
@@ -31,27 +31,27 @@ def launch_mame(cfg, mon, game=None, log=print):
     cmd = [str(exe), game, "-rompath", str(exe.parent / "roms"),
            "-artpath", f"{ROOT / 'mame' / 'artwork'};{exe.parent / 'artwork'}",
            "-view", VIEW_NAME,
-           # pistola attiva che segue il cursore di Windows (SendInput muove il cursore)
+           # gun active, following the Windows cursor (SendInput moves the cursor)
            "-lightgun", "-lightgunprovider", "win32",
-           # con la lettura predefinita (rawinput) MAME ignora i tasti simulati, quelli dei pulsanti della pistola
+           # with the default input (rawinput) MAME ignores simulated keys, those of the gun buttons
            "-keyboardprovider", "win32"] + write_ctrlr() + list(mc.get("extra_args", []))
     log(f"Layout MAME: {lay}")
-    log("Avvio MAME: " + " ".join(cmd))
+    log("Starting MAME: " + " ".join(cmd))
     try:
         (ROOT / "logs").mkdir(exist_ok=True)
         mlog = open(ROOT / "logs" / "mame.log", "w", encoding="utf-8", errors="replace")
         return subprocess.Popen(cmd, cwd=str(exe.parent), stdout=mlog, stderr=subprocess.STDOUT)
     except OSError as e:
-        log(f"MAME non avviato: {e}")
+        log(f"MAME not started: {e}")
         return None
 
 
 def mame_error(game, title):
-    """Spiega in breve perché MAME si è chiuso con un errore (dettagli in logs/mame.log)."""
+    """Briefly explains why MAME closed with an error (details in logs/mame.log)."""
     try:
         out = (ROOT / "logs" / "mame.log").read_text(encoding="utf-8", errors="replace")
     except OSError:
         out = ""
-    why = "mancano dei file della ROM" if "Required files are missing" in out else \
-          "MAME non conosce questa ROM" if "Unknown system" in out else "MAME si è chiuso con un errore"
-    return f"{title} ({game}): {why}. Dettagli in logs\\mame.log"
+    why = "some ROM files are missing" if "Required files are missing" in out else \
+          "MAME does not know this ROM" if "Unknown system" in out else "MAME closed with an error"
+    return f"{title} ({game}): {why}. Details in logs\\mame.log"

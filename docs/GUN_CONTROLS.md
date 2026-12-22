@@ -1,66 +1,69 @@
-# Ricarica, pedale e tasti sulla pistola (ricerca del 2026-12-16)
+# Reload, pedal and buttons on the gun (research of 2026-12-16)
 
-**Stato: proposta, non ancora realizzata.** Fonti in fondo. Base: 139 giochi della raccolta noti a MAME 0.289; 107 si avviano, 32 no
-(file della ROM mancanti). Per i 107 i comandi sono stati letti da MAME stesso, per gli altri dal codice dei driver o dai testi online.
+**Status: research notes. What was actually built: a USB mouse inside the gun (see APP.md, "Mouse inside the gun").** Sources at the
+end. Basis: 139 games of the collection known to MAME 0.289; 107 start, 32 do not (missing ROM files). For the 107 the controls were read
+from MAME itself, for the others from the driver code or online texts.
 
-## Che cosa serve davvero
-| Comando | Giochi che si avviano | Giochi che oggi non partono |
+## What is really needed
+| Control | Games that start | Games that do not start today |
 |---|---|---|
-| Ricarica sparando fuori schermo | vcop2, hotd, lethalen, lostwsga | area51, area51mx, maxforce, le2, hotd2, ninjaslt |
-| Ricarica con un tasto (o pompa) | cryptklr, lockload, zombraid, roadrunm; deerhunt (pompa dopo ogni colpo) e probabilmente trophyh, turkhunt, wschamp (stesso tasto 2) | |
-| Pedale per ripararsi e ricaricare | **solo timecrs2** | |
-| Secondo tasto (granata, missile, altra arma) | bbusters, mechatt, opwolf, othunder, term2, alien3, sgunner, sgunner2, loffire, lghost, dragngun, undrfire, gunbustr, gdfs, borntofi, tshoot | opwolf3, spacegun, revx, rambo3 |
-| Anche una croce direzionale | gunbustr, gdfs, golgo13, g13knd (menu), borntofi | |
-| Pedali di guida (con volante: non da pistola) | luckywld, cybertnk | rangrmsn, swa |
+| Reload by shooting off screen | vcop2, hotd, lethalen, lostwsga | area51, area51mx, maxforce, le2, hotd2, ninjaslt |
+| Reload with a button (or pump) | cryptklr, lockload, zombraid, roadrunm; deerhunt (pump after every shot) and probably trophyh, turkhunt, wschamp (same button 2) | |
+| Pedal to take cover and reload | **only timecrs2** | |
+| Second button (grenade, missile, other weapon) | bbusters, mechatt, opwolf, othunder, term2, alien3, sgunner, sgunner2, loffire, lghost, dragngun, undrfire, gunbustr, gdfs, borntofi, tshoot | opwolf3, spacegun, revx, rambo3 |
+| Also a D-pad | gunbustr, gdfs, golgo13, g13knd (menu), borntofi | |
+| Driving pedals (with a wheel: not for a gun) | luckywld, cybertnk | rangrmsn, swa |
 
-- Ricarica non verificata: confmiss, mok, lupinsho, deathcox, invasnab (non partono), e gli altri giochi con il solo grilletto.
-- Zero Point (zeropnt, zeropnt2) e hotd hanno un'opzione interna per togliere la ricarica o renderla automatica.
-- Moneta: tasto 5 in tutti. Start: tasto 1 in 86 giochi su 107; gli altri non dichiarano un tasto Start (di norma si inizia sparando).
-- Nessun gioco trovato usa insieme pedale e tasto 2, o ricarica a tasto e granata: **un solo tasto "Azione" basta per tutti**.
+- Reload not verified: confmiss, mok, lupinsho, deathcox, invasnab (they do not start), and the other trigger-only games.
+- Zero Point (zeropnt, zeropnt2) and hotd have an internal option to remove reloading or make it automatic.
+- Coin: key 5 in all. Start: key 1 in 86 games out of 107; the others do not declare a Start key (usually you start by shooting).
+- No game was found that uses both pedal and button 2, or button reload and grenade: **a single "Action" button is enough for all**.
 
-## Come fa la Sinden
-- Grilletto, pompa, due tasti per lato e croce direzionale; pedale USB a parte (per il PC è un tasto di tastiera, "c").
-- Batocera: grilletto = sparo, pompa o tasto anteriore sinistro = azione, posteriore sinistro = Start, posteriore destro = moneta.
-- In MAME la pompa è di solito il tasto 2. Nessuna combinazione standard per uscire dal gioco.
+## How the Sinden does it
+- Trigger, pump, two buttons per side and a D-pad; separate USB pedal (for the PC it is a keyboard key, "c").
+- Batocera: trigger = shoot, pump or front left button = action, rear left = Start, rear right = coin.
+- In MAME the pump is usually button 2. No standard combination to quit the game.
 
-## Proposta: 4 tasti
-| Tasto | Nel gioco | Dove |
+## Proposal: 4 buttons
+| Button | In game | Where |
 |---|---|---|
-| Grilletto | sparo; puntando fuori dallo schermo = ricarica | dito indice |
-| Azione | cambia da solo con il gioco: ricarica, pedale (tenuto premuto), granata | pollice, o mano sinistra sotto la canna |
-| Start | inizia o continua | lato sinistro, lontano dalle dita |
-| Coin | moneta | accanto a Start |
-| Start + Coin per 1,5 s | esce dal gioco e torna all'elenco | |
-| Start + Azione per 1,5 s | pausa: il mouse torna libero | |
+| Trigger | shoot; aiming off screen = reload | index finger |
+| Action | changes with the game: reload, pedal (held), grenade | thumb, or left hand under the barrel |
+| Start | start or continue | left side, away from the fingers |
+| Coin | coin | next to Start |
+| Start + Coin for 1.5 s | quit the game and go back to the list | |
+| Start + Action for 1.5 s | pause: the mouse is released | |
 
-- **Pedale: sì alla funzione, no a un tasto dedicato.** Serve a un solo gioco e "Azione" lo copre. Deve però potersi tenere premuto
-  mentre si spara: per questo va sotto il pollice o l'altra mano, non sull'indice.
-- **P2 non serve**: una webcam = una pistola = giocatore 1.
-- **Croce direzionale**: rimandata, utile a 5 giochi.
+- **Pedal: yes to the function, no to a dedicated button.** Only one game needs it and "Action" covers it. It must however be holdable
+  while shooting: that is why it goes under the thumb or the other hand, not on the index finger.
+- **P2 is not needed**: one webcam = one gun = player 1.
+- **D-pad**: postponed, useful in 5 games.
 
-## Come realizzarla
-1. App: grilletto premuto con mira fuori dallo schermo (o schermo non visto) -> "colpo sul bordo" nei giochi che ricaricano fuori schermo,
-   tasto 2 in quelli che ricaricano con un tasto. Tabella per gioco in un file modificabile.
-2. Prova con tasti della tastiera, prima di comprare o saldare. Da verificare: che MAME accetti i tasti inviati dall'app.
-3. Hardware: Arduino Pro Micro (ATmega32U4, si presenta come tastiera USB) e 4 microinterruttori; l'app traduce i tasti secondo il gioco.
+## How to build it
+1. App: trigger pressed while aiming off screen (or screen not seen) -> "shot on the edge" in games that reload off screen, button 2 in
+   those that reload with a button. Per-game table in an editable file.
+2. Test with keyboard keys, before buying or soldering. To verify: that MAME accepts the keys sent by the app.
+3. Hardware: Arduino Pro Micro (ATmega32U4, shows up as a USB keyboard) and 4 micro switches; the app translates the keys per game.
 
-Attenzione: nei giochi Sega Model 2 (vcop2, hotd) MAME considera "fuori schermo" anche il 5% più esterno dell'immagine: sparare molto
-vicino al bordo ricarica invece di colpire. L'opzione MAME `-offscreen_reload`, citata online, non esiste più nella 0.289; c'è il
-plugin `offscreenreload`, che funziona allo stesso modo (mira al minimo + grilletto) ma va configurato a mano gioco per gioco.
+Note: in Sega Model 2 games (vcop2, hotd) MAME treats the outer 5% of the picture as "off screen" too: shooting very close to the edge
+reloads instead of hitting. The MAME option `-offscreen_reload`, quoted online, no longer exists in 0.289; there is the
+`offscreenreload` plugin, which works the same way (aim at the minimum + trigger) but must be configured by hand game by game.
 
-## Fonti
-- MAME 0.289 installato (comandi di ogni gioco) e driver: https://github.com/mamedev/mame/tree/mame0289/src/mame
+## Sources
+- MAME 0.289 installed (controls of every game) and drivers: https://github.com/mamedev/mame/tree/mame0289/src/mame
 - https://docs.mamedev.org/plugins/offscreenreload.html
-- https://adb.arcadeitalia.net (testi dei giochi)
+- https://adb.arcadeitalia.net (game descriptions)
 - https://wiki.batocera.org/emulators:lightgun_games
-- https://www.sindenwiki.org/wiki/MAME (solo dal riassunto della ricerca: la pagina rifiuta la lettura automatica)
-- https://sindenlightgun.com/?p=562 (pedale)
+- https://www.sindenwiki.org/wiki/MAME (from the search summary only: the page refuses automated reading)
+- https://sindenlightgun.com/?p=562 (pedal)
 - https://en.wikipedia.org/wiki/Lethal_Enforcers_2 ; https://rawg.io/games/ninja-assault
 - https://forum.arcadecontrols.com/index.php/topic,17932.0.html (Area 51)
 
-## Decisioni dell'utente (2026-12-16) e parti
-- **5 tasti**: Grilletto, Azione, Start, Coin, Esc (tenuto premuto = pausa). Sostituisce la proposta a 4 tasti con combinazioni.
-- **Un solo cavo USB** dalla pistola: prolunga -> mini hub nella pistola -> webcam + Arduino Pro Micro.
-- Arduino legge solo i tasti e li invia come tastiera USB (F13-F17); l'app li traduce secondo il gioco.
-- Parti: Pro Micro ATmega32U4 5V/16MHz, mini hub USB 2.0, microinterruttore a leva, 4 pulsanti momentanei NO, cavo dati USB corto,
-  prolunga USB 2.0 da 3 m, filo 26-28 AWG. Ogni tasto va tra un pin e GND (resistenze interne, niente altro).
+## Decisions (2026-12-16) and parts
+- **5 buttons**: Trigger, Action, Start, Coin, Esc (held = pause). Replaces the 4-button proposal with combinations.
+- **A single USB cable** from the gun: extension -> mini hub in the gun -> webcam + Arduino Pro Micro.
+- Arduino only reads the buttons and sends them as a USB keyboard (F13-F17); the app translates them per game.
+- Parts: Pro Micro ATmega32U4 5V/16MHz, USB 2.0 mini hub, lever micro switch, 4 normally-open momentary buttons, short USB data cable,
+  3 m USB 2.0 extension, 26-28 AWG wire. Each button goes between a pin and GND (internal pull-ups, nothing else).
+- **Later decision:** instead of the Arduino, a three-button USB mouse taken apart inside the gun (left = trigger, right = action,
+  middle = Start, held = quit).

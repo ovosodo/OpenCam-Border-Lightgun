@@ -1,4 +1,4 @@
-"""Tastiera a schermo per la ricerca: tasti grandi, da colpire con la pistola."""
+"""On-screen keyboard for the search: large keys, to be hit with the gun."""
 import tkinter as tk
 
 from ui.theme import HOVER, KEY, LINE, TEXT
@@ -15,10 +15,10 @@ class ScreenKeyboard(tk.Frame):
             self.columnconfigure(c, weight=1, uniform="keys")
         for r, keys in enumerate(ROWS):
             for i, k in enumerate(keys):
-                self._key(k, f"Scrive {k} nella ricerca.", lambda k=k: self._add(k.lower()), r, i * 2, 2)
-        self._key("Spazio", "Aggiunge uno spazio: cerca più parole insieme.", lambda: self._add(" "), 2, 20, 2)
-        self._key("⌫", "Cancella l'ultima lettera.", lambda: variable.set(variable.get()[:-1]), 2, 22, 2)
-        self._key("Chiudi", "Chiude la tastiera; la ricerca resta attiva.", on_close, 2, 24, 2)
+                self._key(k, f"Types {k} in the search.", lambda k=k: self._add(k.lower()), r, i * 2, 2)
+        self._key("Space", "Adds a space: search for several words together.", lambda: self._add(" "), 2, 20, 2)
+        self._key("⌫", "Deletes the last letter.", lambda: variable.set(variable.get()[:-1]), 2, 22, 2)
+        self._key("Close", "Closes the keyboard; the search stays active.", on_close, 2, 24, 2)
 
     def _key(self, text, tip, command, row, column, span):
         b = tk.Label(self, text=text, bg=KEY, fg=TEXT, font=("Segoe UI", 15), cursor="hand2", pady=12)

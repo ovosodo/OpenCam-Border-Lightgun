@@ -7,6 +7,7 @@ build/
 *.spec
 
 # dati personali e cose di altri: mai su GitHub
+config/games.json
 config/giochi.json
 config/games_cache.json
 covers/

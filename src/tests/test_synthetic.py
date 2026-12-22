@@ -1,7 +1,7 @@
-"""Test senza webcam: genera lo schermo (bordo + griglia scura + rettangolo bianco
-pieno come falso positivo), lo proietta con pose casuali in un'immagine
-"webcam" sfocata e rumorosa, e controlla che il punto mirato calcolato
-coincida con quello vero. Uso: python tests/test_synthetic.py"""
+"""Test without a webcam: generates the screen (border + dark grid + filled white rectangle
+as a false positive), projects it with random poses into a blurred, noisy
+"webcam" image, and checks that the computed aim point matches the true one.
+Usage: python tests/test_synthetic.py"""
 import sys
 from pathlib import Path
 
@@ -24,7 +24,7 @@ def make_screen():
     for i in range(1, 8):
         cv2.line(s, (SW * i // 8, T), (SW * i // 8, SH - T), 90, 1)
         cv2.line(s, (T, SH * i // 8), (SW - T, SH * i // 8), 90, 1)
-    cv2.rectangle(s, (300, 250), (520, 400), 255, -1)     # menu bianco del "gioco"
+    cv2.rectangle(s, (300, 250), (520, 400), 255, -1)     # white "game" menu
     return s
 
 
@@ -42,7 +42,7 @@ def run(n=40, seed=1):
         R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
         quad = (base @ R.T) + [cx, cy] + rng.uniform(-35, 35, (4, 2))
         if (quad < 5).any() or (quad[:, 0] > CW - 5).any() or (quad[:, 1] > CH - 5).any():
-            continue          # monitor fuori inquadratura: correttamente non rilevabile
+            continue          # monitor out of frame: correctly not detectable
         Hs2c = cv2.getPerspectiveTransform(rect_corners(0, 0, SW, SH), quad.astype(np.float32))
         cam = cv2.warpPerspective(screen, Hs2c, (CW, CH))
         cam = cv2.GaussianBlur(cam, (5, 5), 1.2).astype(np.float32)
@@ -57,13 +57,13 @@ def run(n=40, seed=1):
         true = transform_points(np.linalg.inv(Hs2c), test_pts)
         errs.extend(np.linalg.norm(est - true, axis=1))
     errs = np.array(errs)
-    print(f"pose: {n}  fallite: {fails}  errore schermo px: medio {errs.mean():.2f}  "
+    print(f"poses: {n}  failed: {fails}  screen error px: mean {errs.mean():.2f}  "
           f"RMS {np.sqrt((errs ** 2).mean()):.2f}  max {errs.max():.2f}")
     return fails == 0 and errs.max() < 4.0
 
 
 def run_colors(n=40, seed=2):
-    """Angoli colorati: rotazioni della camera su tutto il giro (0-360 gradi)."""
+    """Coloured corners: camera rotations over the whole turn (0-360 degrees)."""
     import json
     from detectors.corner_colors import CornerColorClassifier, apply_corner_colors, draw_markers
     cfg = json.loads((Path(__file__).resolve().parents[2] / "config" / "default.json").read_text())
@@ -99,14 +99,14 @@ def run_colors(n=40, seed=2):
         wrong_rot += int(e > 50)
         errs.append(e)
     errs = np.array(errs)
-    print(f"angoli colorati - pose: {n}  colori non riconosciuti: {fails}  rotazione sbagliata: {wrong_rot}  anello completo: {inner_ok}/{n}  "
-          f"errore px medio {errs.mean():.2f} max {errs.max():.2f}")
+    print(f"coloured corners - poses: {n}  colours not recognised: {fails}  wrong rotation: {wrong_rot}  full ring: {inner_ok}/{n}  "
+          f"mean error px {errs.mean():.2f} max {errs.max():.2f}")
     return fails == 0 and wrong_rot == 0 and errs.max() < 4.0
 
 
 def run_bright_wall(n=40, seed=5, tophat=True):
-    """Caso reale peggiore: muro chiaro (190) e cornice del monitor chiara (200) attaccati al
-    bordo, webcam sovraesposta. Senza top-hat il bordo si fonde con lo sfondo."""
+    """Worst real case: bright wall (190) and bright monitor bezel (200) touching the
+    border, overexposed webcam. Without top-hat the border merges with the background."""
     rng = np.random.default_rng(seed)
     screen = make_screen()
     det = BorderDetector(tophat=tophat, extra_thresholds=())
@@ -120,9 +120,9 @@ def run_bright_wall(n=40, seed=5, tophat=True):
         R = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
         quad = (base @ R.T) + [cx, cy] + rng.uniform(-25, 25, (4, 2))
         Hs2c = cv2.getPerspectiveTransform(rect_corners(0, 0, SW, SH), quad.astype(np.float32))
-        cam = cv2.warpPerspective(screen, Hs2c, (CW, CH), borderValue=190)        # muro chiaro
+        cam = cv2.warpPerspective(screen, Hs2c, (CW, CH), borderValue=190)        # bright wall
         q = np.round(quad).astype(np.int32)
-        cv2.polylines(cam, [q], True, 200, 6)                                     # cornice chiara
+        cv2.polylines(cam, [q], True, 200, 6)                                     # bright bezel
         cam = cv2.warpPerspective(screen, Hs2c, (CW, CH), dst=cam, borderMode=cv2.BORDER_TRANSPARENT)
         cam = cv2.GaussianBlur(cam, (5, 5), 1.2).astype(np.float32)
         cam = np.clip(cam * 1.1 + rng.normal(0, 6, cam.shape), 0, 255).astype(np.uint8)
@@ -135,13 +135,13 @@ def run_bright_wall(n=40, seed=5, tophat=True):
         true = transform_points(np.linalg.inv(Hs2c), [[CW / 2, CH / 2]])
         errs.append(float(np.linalg.norm(est - true)))
     errs = np.array(errs) if errs else np.array([999.0])
-    print(f"muro chiaro, top-hat {'ON ' if tophat else 'OFF'} - pose: {n}  anello non trovato: {fails}  "
-          f"errore px medio {errs.mean():.2f} max {errs.max():.2f}")
+    print(f"bright wall, top-hat {'ON ' if tophat else 'OFF'} - poses: {n}  ring not found: {fails}  "
+          f"mean error px {errs.mean():.2f} max {errs.max():.2f}")
     return fails == 0 and errs.max() < 4.0
 
 
 if __name__ == "__main__":
     run_bright_wall(tophat=False)
     ok = run() & run_bright_wall()
-    print("ESITO:", "SUPERATO" if ok else "FALLITO")
+    print("RESULT:", "PASSED" if ok else "FAILED")
     sys.exit(0 if ok else 1)

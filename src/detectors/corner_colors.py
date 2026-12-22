@@ -1,9 +1,9 @@
-"""Modalità D - angoli colorati a "L". In ogni angolo del bordo una L di blocchi colorati
-(N blocchi per braccio, blocco = spessore del bordo, separati da sottili fessure bianche).
-Identificano ogni angolo: risolvono la rotazione della camera (0-360 gradi) e confermano
-che il quadrilatero è il bordo. La precisione viene comunque dai lati del bordo.
-Il rilevatore include i pixel molto saturi nella maschera (BorderDetector.color_mask),
-così le L colorate non interrompono l'anello."""
+"""Mode D - coloured "L" corners. In every corner of the border an L of coloured blocks
+(N blocks per arm, block = border thickness, separated by thin white gaps).
+They identify each corner: they resolve the camera rotation (0-360 degrees) and confirm
+that the quadrilateral is the border. Accuracy still comes from the sides of the border.
+The detector includes very saturated pixels in the mask (BorderDetector.color_mask),
+so the coloured Ls do not break the ring."""
 import cv2
 import numpy as np
 
@@ -12,12 +12,12 @@ from core.tracking import screen_homography
 
 
 def marker_blocks(W, H, margin, thickness, n_blocks):
-    """4 gruppi (TL, TR, BR, BL) di rettangoli (x0, y0, x1, y1) in pixel schermo."""
+    """4 groups (TL, TR, BR, BL) of rectangles (x0, y0, x1, y1) in screen pixels."""
     m, t = margin, thickness
     tl = [(m, m, m + t, m + t)]
     for i in range(1, n_blocks):
-        tl.append((m + i * t, m, m + (i + 1) * t, m + t))      # braccio orizzontale
-        tl.append((m, m + i * t, m + t, m + (i + 1) * t))      # braccio verticale
+        tl.append((m + i * t, m, m + (i + 1) * t, m + t))      # horizontal arm
+        tl.append((m, m + i * t, m + t, m + (i + 1) * t))      # vertical arm
 
     def mx(r):
         return (W - r[2], r[1], W - r[0], r[3])
@@ -72,7 +72,7 @@ class CornerColorClassifier:
         return roi[..., 0][sel]
 
     def classify(self, hsv, Hs2c, groups):
-        """Indice del colore visto in ciascun gruppo di blocchi (-1 = non riconosciuto)."""
+        """Index of the colour seen in each group of blocks (-1 = not recognised)."""
         labels = []
         for group in groups:
             hues = [p for p in (self._pixels(hsv, Hs2c, r) for r in group) if p is not None and len(p)]
@@ -89,8 +89,8 @@ class CornerColorClassifier:
 
 
 def apply_corner_colors(frame, det, W, H, cfg, classifier, hsv=None):
-    """Se i colori indicano che gli angoli sono ruotati, riordina det.outer/det.inner.
-    Imposta det.color_labels, det.color_matches (0-4) e det.rotation (quarti di giro)."""
+    """If the colours show that the corners are rotated, reorders det.outer/det.inner.
+    Sets det.color_labels, det.color_matches (0-4) and det.rotation (quarter turns)."""
     det.color_labels, det.color_matches, det.rotation = None, 0, 0
     if not det.ok or not cfg["corners"]["enabled"]:
         return det
@@ -102,7 +102,7 @@ def apply_corner_colors(frame, det, W, H, cfg, classifier, hsv=None):
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     groups = marker_blocks(W, H, int(b["margin"]), int(b["thickness"]), int(cfg["corners"]["blocks"]))
     labels = classifier.classify(hsv, np.linalg.inv(Hc2s), groups)
-    # il colore j visto nella posizione geometrica i  =>  rotazione s = (j - i) mod 4
+    # colour j seen at geometric position i  =>  rotation s = (j - i) mod 4
     scores = [sum(1 for i, j in enumerate(labels) if j == (i + s) % 4) for s in range(4)]
     s = int(np.argmax(scores))
     det.color_labels, det.color_matches = labels, scores[s]

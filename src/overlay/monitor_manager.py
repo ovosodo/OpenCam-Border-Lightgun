@@ -1,4 +1,4 @@
-"""Monitor: DPI per-monitor ed elenco monitor (coordinate fisiche, anche negative)."""
+"""Monitors: per-monitor DPI and monitor list (physical coordinates, also negative)."""
 import ctypes
 import os
 

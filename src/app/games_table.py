@@ -1,21 +1,21 @@
-"""Vista "Lista": casella dei preferiti, titolo e nome della ROM. Righe alte, da colpire con la pistola."""
+""""List" view: favourite box, title and ROM name. Tall rows, to be hit with the gun."""
 from tkinter import font as tkfont, ttk
 
 from app import emulators
 from ui.theme import DIM, HOVER
 from ui.tooltip import ToolTip
 
-COLUMNS = (("fav", "Preferito", 110, False), ("title", "Titolo", 420, True), ("system", "Sistema", 120, False),
-           ("rom", "Nome ROM", 300, False))
+COLUMNS = (("fav", "Favourite", 110, False), ("title", "Title", 420, True), ("system", "System", 120, False),
+           ("rom", "ROM name", 300, False))
 STYLE, ROW_H = "Games.Treeview", 44
 CHECK, EMPTY = "☑", "☐"
 
 
 class GamesTable(ttk.Frame):
-    """on_shot(rom): riga colpita; on_select(rom): selezione da tastiera; on_favorite(rom): casella colpita."""
+    """on_shot(rom): row hit; on_select(rom): keyboard selection; on_favorite(rom): box hit."""
     def __init__(self, parent, lists, on_shot, on_select, on_favorite, on_launch):
         super().__init__(parent)
-        self.games, self.order = [], []                   # [(nome rom, titolo)]: come ricevuti, come mostrati
+        self.games, self.order = [], []                   # [(rom name, title)]: as received, as shown
         self.keep_order, self.lists, self.hover = False, lists, None
         self.sort_col, self.sort_desc = "title", False
         self.on_shot, self.on_select, self.on_favorite = on_shot, on_select, on_favorite
@@ -43,13 +43,13 @@ class GamesTable(ttk.Frame):
         self.tree.bind("<Leave>", lambda e: self._set_hover(""), add="+")
         self.tree.bind("<Return>", lambda e: on_launch())
         self.tree.bind("<<TreeviewSelect>>", self._selected)
-        ToolTip(self.tree, "Un colpo sul gioco lo seleziona, un altro colpo lo avvia. Un colpo sulla casella lo aggiunge ai "
-                           "preferiti o lo toglie. I preferiti sono sempre in cima. Un colpo su 'Titolo', 'Sistema' o 'Nome ROM' ordina "
-                           "l'elenco, un altro inverte l'ordine.", delay_ms=1500)
-        ToolTip(bar, "Scorre l'elenco dei giochi (funziona anche la rotella del mouse).")
+        ToolTip(self.tree, "One shot on a game selects it, another shot starts it. One shot on the box adds it to the "
+                           "favourites or removes it. Favourites are always at the top. One shot on 'Title', 'System' or 'ROM name' sorts "
+                           "the list, another reverses the order.", delay_ms=1500)
+        ToolTip(bar, "Scrolls the game list (the mouse wheel works too).")
 
     def show(self, games, selected, keep_order=False):
-        """keep_order=True: ordine ricevuto (ultimi giocati) invece di preferiti + colonna scelta."""
+        """keep_order=True: order as received (recently played) instead of favourites + chosen column."""
         self.games, self.keep_order, self.hover = games, keep_order, None
         self._update_headings()
         key = {"title": lambda g: g[1].casefold(), "system": lambda g: (emulators.label(g[0]), g[1].casefold())}.get(
@@ -107,6 +107,6 @@ class GamesTable(ttk.Frame):
             return None
         if self.tree.identify_column(event.x) == "#1":
             self.on_favorite(rom)
-            return "break"                                # la casella non cambia la selezione
+            return "break"                                # the box does not change the selection
         self.on_shot(rom)
         return None

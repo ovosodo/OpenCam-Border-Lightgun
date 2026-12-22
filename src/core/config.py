@@ -1,5 +1,5 @@
-"""Configurazione: config/default.json + config/local.json (impostazioni salvate dall'utente).
-ROOT = cartella del programma (accanto all'eseguibile quando è impacchettato)."""
+"""Configuration: config/default.json + config/local.json (settings saved by the user).
+ROOT = program folder (next to the executable when packaged)."""
 import copy
 import json
 import sys
@@ -26,7 +26,7 @@ def load_config():
 
 
 def save_local(cfg, cam=None, pipeline=None, monitor_index=None):
-    """Salva in config/local.json formato webcam, esposizione, calibrazione sensor bar e soglie."""
+    """Saves webcam format, exposure, sensor bar calibration and thresholds in config/local.json."""
     save = copy.deepcopy(cfg)
     if cam is not None:
         save["camera"]["exposure"] = None if cam.auto_exposure else cam.exposure
@@ -42,7 +42,7 @@ def save_local(cfg, cam=None, pipeline=None, monitor_index=None):
 
 
 def save_local_keys(updates):
-    """Aggiorna solo alcune voci di config/local.json (es. {"mame": {"exe": ...}}), lasciando il resto com'è."""
+    """Updates only some entries of config/local.json (e.g. {"mame": {"exe": ...}}), leaving the rest as it is."""
     path = ROOT / "config" / "local.json"
     cur = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     merge(cur, updates)

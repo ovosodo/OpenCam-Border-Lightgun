@@ -1,8 +1,8 @@
-"""Finestra bersaglio a tutto schermo (PoC): bordo bianco, griglia inclinata,
-mirino. NON è ancora l'overlay Win32 click-through della Fase 1: qui serve uno
-schermo controllato per validare l'ottica.
-Regola: tutto ciò che sta dentro il bordo resta scuro (< soglia minima del
-rilevatore), così non viene scambiato per il bordo."""
+"""Full-screen target window (test tool): white border, skewed grid,
+crosshair. It is not the click-through overlay: it provides a controlled
+screen to validate the optics.
+Rule: everything inside the border stays dark (< minimum threshold of the
+detector), so it is not mistaken for the border."""
 import cv2
 import numpy as np
 
@@ -13,10 +13,10 @@ from detectors.corner_colors import draw_markers
 NAME = "OpenCam Target"
 DIM_GRID = (90, 90, 90)
 DIM_FRAME = (55, 55, 55)
-AIM_RED = (0, 0, 255)          # rosso: in scala di grigi vale ~76, sotto soglia
-GUIDE_GRAY = (110, 110, 110)   # testo guida: sotto la soglia minima (140)
-PIP_GAIN = 0.30                # luminosità massima del riquadro diagnostica
-PIP_GAP = 60                   # distanza minima dal bordo: se si fonde col bordo rompe l'anello
+AIM_RED = (0, 0, 255)          # red: in greyscale it is ~76, below the threshold
+GUIDE_GRAY = (110, 110, 110)   # guide text: below the minimum threshold (140)
+PIP_GAIN = 0.30                # maximum brightness of the diagnostics inset
+PIP_GAP = 60                   # minimum distance from the border: merging with the border breaks the ring
 
 
 class TargetWindow:
@@ -36,7 +36,7 @@ class TargetWindow:
         return focus(NAME)
 
     def keep_on_top(self):
-        """Richiamata a intervalli: riporta la finestra in primo piano senza rubare il focus."""
+        """Called at intervals: brings the window back on top without stealing the focus."""
         try:
             cv2.setWindowProperty(NAME, cv2.WND_PROP_TOPMOST, 1 if self.topmost else 0)
         except cv2.error:
@@ -87,8 +87,8 @@ class TargetWindow:
             y += gap
 
     def _tilted_grid(self, img, st, n):
-        """Lo schermo come lo vede la webcam: il riquadro è l'inquadratura,
-        la griglia è il monitor rilevato. Si sposta e si inclina con la camera."""
+        """The screen as the webcam sees it: the box is the camera frame,
+        the grid is the detected monitor. It moves and tilts with the camera."""
         ch, cw = st.cam_shape
         box_h = int(self.h * 0.45)
         scale = box_h / ch

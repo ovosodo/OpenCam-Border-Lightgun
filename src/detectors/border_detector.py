@@ -1,7 +1,7 @@
-"""Rilevatore del bordo bianco - algoritmi A (segmentazione luminosa) + C (quadrilatero).
-Soglia -> contorni con gerarchia -> quadrilatero convesso; un anello (bordo con
-buco interno quadrilatero) vale più di un rettangolo pieno, così menu e schermate
-bianche del gioco non vengono scambiati per il bordo."""
+"""White border detector - algorithms A (bright segmentation) + C (quadrilateral).
+Threshold -> contours with hierarchy -> convex quadrilateral; a ring (border with a
+quadrilateral inner hole) is worth more than a filled rectangle, so white menus and screens
+of the game are not mistaken for the border."""
 from dataclasses import dataclass
 from typing import Optional
 
@@ -14,12 +14,12 @@ from core.geometry import order_corners, refine_quad
 @dataclass
 class Detection:
     ok: bool = False
-    outer: Optional[np.ndarray] = None   # 4x2 TL,TR,BR,BL in pixel camera
+    outer: Optional[np.ndarray] = None   # 4x2 TL,TR,BR,BL in camera pixels
     inner: Optional[np.ndarray] = None
     confidence: float = 0.0
     threshold: float = 0.0
     reason: str = ""
-    color_labels: Optional[list] = None   # angoli colorati (detectors/corner_colors.py)
+    color_labels: Optional[list] = None   # coloured corners (detectors/corner_colors.py)
     color_matches: int = 0
     rotation: int = 0
 
@@ -35,24 +35,24 @@ class BorderDetector:
         self.blur = blur
         self.last_mask = None
         self.last_hsv = None
-        self.color_mask = color_mask        # include i pixel molto saturi (angoli colorati)
+        self.color_mask = color_mask        # include very saturated pixels (coloured corners)
         self.mask_min_sat, self.mask_min_val = mask_min_sat, mask_min_val
-        # soglie aggiuntive provate in ogni fotogramma: se muro o cornice del monitor sono chiari,
-        # con la soglia bassa si attaccano al bordo; con una più alta resta solo il bordo (saturo)
+        # extra thresholds tried in every frame: if the wall or the monitor bezel are bright,
+        # with the low threshold they stick to the border; with a higher one only the (saturated) border remains
         self.extra_thresholds = tuple(extra_thresholds)
-        # trasformazione in scala di grigi "top-hat": immagine - apertura morfologica. Restano solo
-        # le strisce chiare piu' sottili del nucleo (il bordo); spariscono le grandi zone chiare
-        # uniformi (muro, finestre, schermate bianche) che altrimenti si attaccano al bordo.
+        # greyscale "top-hat" transform: image - morphological opening. Only the bright stripes
+        # thinner than the kernel (the border) remain; large uniform bright areas disappear
+        # (wall, windows, white screens) that would otherwise stick to the border.
         self.tophat, self.tophat_frac = tophat, tophat_frac
         self.last_tophat = None
-        # area attesa buco/esterno (impostata da main in base a monitor e spessore): un buco molto
-        # piu' piccolo e' una finestra o un riquadro del gioco, non lo schermo
+        # expected hole/outer area ratio (set from monitor and thickness): a much
+        # smaller hole is a window or a box of the game, not the screen
         self.expected_hole_ratio = None
 
     def detect(self, frame, gate=None):
-        """gate: maschera opzionale; fuori dal gate (es. l'interno dello schermo) tutto viene ignorato."""
-        # zona di confine interno della fascia: un buco che coincide con essa e' creato dalla fascia
-        # stessa (contenuto chiaro attaccato al bordo), non e' il vero schermo
+        """gate: optional mask; outside the gate (e.g. the inside of the screen) everything is ignored."""
+        # inner boundary zone of the band: a hole matching it is created by the band
+        # itself (bright content touching the border), it is not the real screen
         self._gate_zone = None if gate is None else cv2.dilate(cv2.bitwise_not(gate), np.ones((7, 7), np.uint8))
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
         if self.blur > 1:
@@ -69,7 +69,7 @@ class BorderDetector:
             sat = cv2.inRange(hsv, (0, self.mask_min_sat, self.mask_min_val), (180, 255, 255))
         thresholds = [t] + [x for x in self.extra_thresholds if x > t + 15] if self.use_otsu else [t]
         if self.use_otsu:
-            # immagine scura (esposizione bassa): soglia relativa al 99,7 percentile
+            # dark image (low exposure): threshold relative to the 99.7 percentile
             hist = cv2.calcHist([gray], [0], None, [256], [0, 256]).ravel()
             p997 = int(np.searchsorted(np.cumsum(hist), 0.997 * hist.sum()))
             dark = int(0.6 * p997)
@@ -81,15 +81,15 @@ class BorderDetector:
             if score > best_score:
                 best_det, best_score, self.last_mask = d, score, mask
         if best_det is not None and best_det.inner is not None and best_det.confidence >= 0.8:
-            return best_det           # anello buono: il top-hat (~9 ms) non serve
+            return best_det           # good ring: the top-hat (~9 ms) is not needed
         candidates = []
         if self.tophat:
             k = max(15, int(self.tophat_frac * min(gray.shape[:2])) | 1)
             th_img = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
             self.last_tophat = th_img
             t_th, _ = cv2.threshold(th_img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-            # oltre che piu' chiaro dei vicini, il bordo deve essere chiaro in assoluto: cosi' linee
-            # sottili grigie (testo, griglie, dettagli del gioco) non si attaccano al bordo
+            # besides being brighter than its neighbours, the border must be bright in absolute terms: so thin
+            # grey lines (text, grids, game details) do not stick to the border
             hist = cv2.calcHist([gray], [0], None, [256], [0, 256]).ravel()
             p997 = int(np.searchsorted(np.cumsum(hist), 0.997 * hist.sum()))
             _, abs_mask = cv2.threshold(gray, max(100, int(0.6 * p997)), 255, cv2.THRESH_BINARY)
@@ -112,7 +112,7 @@ class BorderDetector:
         det = Detection(threshold=float(t))
         contours, hier = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
         if hier is None:
-            det.reason = "nessuna area luminosa"
+            det.reason = "no bright area"
             return det, 0.0, mask
         hier = hier[0]
         min_area = self.min_area_frac * gray.shape[0] * gray.shape[1]
@@ -125,7 +125,7 @@ class BorderDetector:
                 continue
             x, y, w, h = cv2.boundingRect(c)
             if x <= 1 or y <= 1 or x + w >= gray.shape[1] - 1 or y + h >= gray.shape[0] - 1:
-                continue    # tocca i lati dell'immagine: muro/stanza, oppure bordo tagliato
+                continue    # touches the image sides: wall/room, or a cut border
             outer, fill = self._quad(c)
             if outer is None:
                 continue
@@ -136,19 +136,19 @@ class BorderDetector:
                     hole, hole_area = contours[ch], a
                 ch = hier[ch][0]
             inner = None
-            min_ratio = 0.25 if self.expected_hole_ratio is None else self.expected_hole_ratio - 0.2   # tolleranza: sovraesposizione e cornice del monitor
+            min_ratio = 0.25 if self.expected_hole_ratio is None else self.expected_hole_ratio - 0.2   # tolerance: overexposure and monitor bezel
             if hole is not None and hole_area > min_ratio * area and not self._artificial(hole):
                 inner, _ = self._quad(hole)
             score = area * fill * (2.0 if inner is not None else 0.5)
             if score > best_score:
                 best_score, best = score, (outer, inner, fill)
         if best is None:
-            det.reason = "nessun quadrilatero valido (bordo tagliato o coperto?)"
+            det.reason = "no valid quadrilateral (border cut or covered?)"
             return det, 0.0, mask
         det.outer, det.inner, fill = best
         det.ok = True
         det.confidence = float(fill * (1.0 if det.inner is not None else 0.6))
-        det.reason = "anello completo" if det.inner is not None else "solo contorno esterno"
+        det.reason = "full ring" if det.inner is not None else "outer contour only"
         return det, best_score, mask
 
     def _artificial(self, hole):

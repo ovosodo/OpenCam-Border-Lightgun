@@ -1,5 +1,5 @@
-"""Bordo bianco disegnato dall'app sullo schermo: acceso quando la pistola punta il monitor, spento altrimenti e quando è in
-primo piano un programma che lo disegna già da sé (MAME avviato dall'app)."""
+"""White border drawn by the app on the screen: on when the gun points at the monitor, off otherwise and when a program
+that draws it by itself is in the foreground (MAME started by the app)."""
 import ctypes
 import os
 import time
@@ -16,7 +16,7 @@ class ScreenBorder:
         self.overlay, self.visible, self.t_top = None, False, 0.0
 
     def update(self):
-        """Da chiamare spesso dal thread della finestra."""
+        """Call often from the window thread."""
         state = self.engine.snapshot()[0]
         want = bool(state["show_border"])
         if want and self.overlay is None and getattr(self.engine, "mon", None):

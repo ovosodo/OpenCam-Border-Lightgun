@@ -1,5 +1,5 @@
-"""Mantiene una finestra in primo piano (HWND_TOPMOST) senza rubare il focus.
-Versione minima per il PoC; il gestore completo dello Z-order è previsto in Fase 1."""
+"""Keeps a window on top (HWND_TOPMOST) without stealing the focus.
+Minimal version for the test tool and the overlay."""
 import ctypes
 import os
 
@@ -8,7 +8,7 @@ SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x0001, 0x0002, 0x0010
 
 
 def set_topmost(window_title, on=True):
-    """Restituisce True se la finestra è stata trovata."""
+    """Returns True if the window was found."""
     if os.name != "nt":
         return False
     user32 = ctypes.windll.user32
@@ -21,7 +21,7 @@ def set_topmost(window_title, on=True):
 
 
 def focus(window_title):
-    """Dà il focus della tastiera alla finestra (all'avvio)."""
+    """Gives the keyboard focus to the window (at start-up)."""
     if os.name != "nt":
         return False
     user32 = ctypes.windll.user32
@@ -33,12 +33,12 @@ def focus(window_title):
 
 
 class GlobalHotkeys:
-    """Scorciatoie CTRL+ALT+tasto lette con GetAsyncKeyState: funzionano anche se le
-    finestre del programma non hanno il focus. Ogni pressione viene segnalata una volta."""
+    """CTRL+ALT+key shortcuts read with GetAsyncKeyState: they work even when the
+    program windows do not have the focus. Each press is reported once."""
     def __init__(self, keys):
-        self.keys = keys                     # {"nome": virtual-key code}
+        self.keys = keys                     # {"name": virtual-key code}
         self._down = {k: False for k in keys}
-        self.mods_seen = False           # diagnostica: CTRL+ALT mai visti premuti?
+        self.mods_seen = False           # diagnostics: CTRL+ALT ever seen pressed?
 
     def poll(self):
         if os.name != "nt":

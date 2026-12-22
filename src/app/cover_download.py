@@ -1,7 +1,7 @@
-"""Scarica le anteprime mancanti da Arcade Database (https://adb.arcadeitalia.net, di motoschifo), servizio pensato per i
-front-end. Regole del servizio: una sola connessione alla volta, un gioco per richiesta, citare la fonte.
-Per gli altri sistemi (app/emulators.py) usa le raccolte libretro-thumbnails su GitHub, con il nome del file del gioco.
-Vengono inviati solo i nomi brevi delle ROM. Le immagini finiscono in covers\\<nome rom>.png."""
+"""Downloads the missing previews from Arcade Database (https://adb.arcadeitalia.net, by motoschifo), a service meant for
+front-ends. Service rules: one connection at a time, one game per request, credit the source.
+For the other systems (app/emulators.py) it uses the libretro-thumbnails collections on GitHub, with the game file name.
+Only the short ROM names are sent. The images end up in covers\\<rom name>.png."""
 import gzip
 import io
 import json
@@ -17,19 +17,19 @@ from app import covers, emulators
 
 SITE = "https://adb.arcadeitalia.net/"
 QUERY = SITE + "service_scraper.php?ajax=query_mame_media&game_name="
-KINDS = ("title", "ingame", "flyer", "marquee")           # ordine di preferenza: schermata del titolo, gioco, locandina
+KINDS = ("title", "ingame", "flyer", "marquee")           # order of preference: title screen, gameplay, flyer
 PAUSE_S, MAX_BYTES, MAX_SIZE = 0.4, 15_000_000, (640, 640)
 
 
 def _get(url):
     if not url.startswith((SITE, *(s["covers"] for s in emulators.SYSTEMS.values()))):
-        raise ValueError(f"indirizzo inatteso: {url}")
+        raise ValueError(f"unexpected address: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "arcade-frontend/1.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = r.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        raise ValueError("file troppo grande")
-    return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data      # il sito comprime anche se non richiesto
+        raise ValueError("file too large")
+    return gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data      # the site compresses even if not asked
 
 
 def _image_urls(rom):
@@ -43,12 +43,12 @@ def _image_urls(rom):
 
 
 def _save(data, rom):
-    """Controlla che sia davvero un'immagine, la riduce e la salva (prima su file temporaneo)."""
+    """Checks that it really is an image, shrinks it and saves it (to a temporary file first)."""
     with Image.open(io.BytesIO(data)) as im:
         im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
     low, high = im.convert("L").getextrema()
     if high - low < 24:
-        raise ValueError("immagine vuota (tutta di un colore)")         # si passa al tipo di immagine successivo
+        raise ValueError("empty image (all one colour)")         # move on to the next image type
     im.thumbnail(MAX_SIZE)
     tmp = covers.COVERS / (rom + ".tmp")
     tmp.parent.mkdir(parents=True, exist_ok=True)
@@ -57,7 +57,7 @@ def _save(data, rom):
 
 
 def download_cover(rom):
-    """True se scaricata, False se il sito non ha immagini valide. Solleva OSError se il sito non risponde."""
+    """True if downloaded, False if the site has no valid images. Raises OSError if the site does not respond."""
     for url in _image_urls(rom):
         try:
             _save(_get(url), rom)
@@ -71,7 +71,7 @@ def download_cover(rom):
 
 
 class CoverDownloader(threading.Thread):
-    """Scarica in sottofondo. on_progress(testo), on_cover(rom) e on_done(testo) vengono chiamate da questo thread."""
+    """Downloads in the background. on_progress(text), on_cover(rom) and on_done(text) are called from this thread."""
     def __init__(self, roms, on_progress, on_cover, on_done, log):
         super().__init__(daemon=True)
         self.roms, self.log = roms, log
@@ -83,12 +83,12 @@ class CoverDownloader(threading.Thread):
 
     def run(self):
         todo = [r for r in self.roms if covers.find_cover(r) is None]
-        valid = [r for r in todo if emulators.split(r)[0] or re.fullmatch(r"[a-z0-9_]+", r)]   # gli altri non sono ROM di MAME
+        valid = [r for r in todo if emulators.split(r)[0] or re.fullmatch(r"[a-z0-9_]+", r)]   # the others are not MAME ROMs
         missing, done, errors = [r for r in todo if r not in valid], 0, 0
         for i, rom in enumerate(valid, 1):
             if self.stop_event.is_set():
                 break
-            self.on_progress(f"anteprime: {i} di {len(valid)} ({rom})")
+            self.on_progress(f"previews: {i} of {len(valid)} ({rom})")
             try:
                 if download_cover(rom):
                     done += 1
@@ -97,16 +97,16 @@ class CoverDownloader(threading.Thread):
                     missing.append(rom)
                 errors = 0
             except (OSError, ValueError) as e:
-                self.log.warning("Anteprima %s: %s", rom, e)
+                self.log.warning("Preview %s: %s", rom, e)
                 missing.append(rom)
                 errors += 1
-                if errors >= 3:                           # sito o rete non disponibili: inutile insistere
-                    self._finish(f"anteprime interrotte: il sito non risponde ({done} scaricate)", missing)
+                if errors >= 3:                           # site or network not available: no point insisting
+                    self._finish(f"previews interrupted: the site does not respond ({done} downloaded)", missing)
                     return
             self.stop_event.wait(PAUSE_S)
-        state = "fermate" if self.stop_event.is_set() else "completate"
-        self._finish(f"anteprime {state}: {done} scaricate, {len(missing)} non trovate", missing)
+        state = "stopped" if self.stop_event.is_set() else "completed"
+        self._finish(f"previews {state}: {done} downloaded, {len(missing)} not found", missing)
 
     def _finish(self, text, missing):
-        self.log.info("%s%s", text, " | senza anteprima: " + ", ".join(sorted(missing)) if missing else "")
+        self.log.info("%s%s", text, " | no preview: " + ", ".join(sorted(missing)) if missing else "")
         self.on_done(text)

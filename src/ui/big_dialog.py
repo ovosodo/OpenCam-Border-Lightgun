@@ -1,4 +1,4 @@
-"""Domanda al centro della finestra con pulsanti quadrati grandi, al posto delle finestrelle di Windows."""
+"""Question in the middle of the window with large square buttons, instead of small Windows dialogs."""
 import tkinter as tk
 
 from ui.theme import ACCENT, BG
@@ -6,7 +6,7 @@ from ui.toolbar import ToolButton
 
 
 class BigDialog(tk.Frame):
-    """options: (icona, testo, tooltip, funzione o None). Si chiude con qualsiasi scelta o con Esc."""
+    """options: (icon, text, tooltip, function or None). Closes with any choice or with Esc."""
     current = None
 
     def __init__(self, root, text, options):
@@ -21,7 +21,7 @@ class BigDialog(tk.Frame):
             ToolButton(row, icon, label, tip, lambda c=command: self._choose(c)).pack(side="left", padx=22)
         self.place(relx=0.5, rely=0.5, anchor="center")
         self.lift()
-        self.grab_set()                                  # finché è aperta si può colpire solo qui
+        self.grab_set()                                  # while open only this can be hit
         self.focus_set()
         self.bind("<Escape>", lambda e: self.close())
 

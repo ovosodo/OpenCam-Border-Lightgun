@@ -1,5 +1,5 @@
-"""Motore dell'applicazione: tracking in un thread; mouse assoluto e grilletto attivi quando i tre semafori
-(webcam, sensor bar, monitor: core/lights.py) sono verdi, in qualsiasi programma. Comandi dalla finestra/tray tramite coda, stato e anteprima per la GUI."""
+"""Application engine: tracking in a thread; absolute mouse and trigger active when the three lights
+(webcam, sensor bar, monitor: core/lights.py) are green, in any program. Commands from the window/tray through a queue, state and preview for the GUI."""
 import ctypes
 import os
 import queue
@@ -25,29 +25,29 @@ from output.windows_mouse import AbsoluteMouse
 from overlay.monitor_manager import list_monitors, set_dpi_awareness
 
 VK_PAUSE, VK_ESCAPE, VK_LBUTTON = 0x13, 0x1B, 0x01
-CLOSE_WAIT_S = 4.0                        # l'emulatore non si chiude da solo entro questo tempo: viene terminato
-PREVIEW_W = 400                           # larghezza dell'anteprima webcam nella finestra
-RESUME_HOLD_S = 1.5                       # in pausa: secondi di grilletto premuto per riprendere
+CLOSE_WAIT_S = 4.0                        # the emulator does not close by itself within this time: it is terminated
+PREVIEW_W = 400                           # width of the webcam preview in the window
+RESUME_HOLD_S = 1.5                       # when paused: seconds of held trigger to resume
 
 
 def _no_camera_image():
-    """Riquadro mostrato al posto dell'anteprima quando la webcam è scollegata."""
+    """Box shown instead of the preview when the webcam is disconnected."""
     img = np.full((PREVIEW_W * 9 // 16, PREVIEW_W, 3), 45, np.uint8)
-    cv2.putText(img, "webcam non collegata", (55, PREVIEW_W * 9 // 32 + 7), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (210, 210, 210), 1, cv2.LINE_AA)
+    cv2.putText(img, "webcam not connected", (55, PREVIEW_W * 9 // 32 + 7), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (210, 210, 210), 1, cv2.LINE_AA)
     return img
 
 
 class Engine(threading.Thread):
     def __init__(self, cfg, log):
         super().__init__(daemon=True)
-        self.gun, self.hook, self.keys = GunButtons(), MouseHook(), Keys()      # mouse montato nella pistola
-        self.aimer = None                     # come portare la mira nel gioco di un altro emulatore
-        self.closing = None                   # emulatore in chiusura con Esc: (processo, istante)
-        self.game = None                      # ultimo gioco avviato: (rom, processo, istante)
+        self.gun, self.hook, self.keys = GunButtons(), MouseHook(), Keys()      # mouse mounted in the gun
+        self.aimer = None                     # how to bring the aim into the game of another emulator
+        self.closing = None                   # emulator closing with Esc: (process, time)
+        self.game = None                      # last game started: (rom, process, time)
         self.cfg, self.log = cfg, log
         self.cmds = queue.Queue()
         self.lock = threading.Lock()
-        self.state = {"status": "avvio", "ok": False, "source": "", "fps": 0.0, "proc_ms": 0.0,
+        self.state = {"status": "starting", "ok": False, "source": "", "fps": 0.0, "proc_ms": 0.0,
                       "pair": False, "calib": False, "focus_app": "", "active": False, "reason": "",
                       "exposure": "", "valid_pct": 0, "sensor_only": False, "no_sensor": not cfg.get("sensor_bar", {}).get("enabled", False), "paused": False,
                       "busy": "", "lights": {}, "control": False, "show_border": False, "help": ()}
@@ -57,7 +57,7 @@ class Engine(threading.Thread):
         self.lights = Lights(cfg.get("sensor_bar", {}).get("enabled", False))
         self.running = True
 
-    # ---------- interfaccia per la GUI
+    # ---------- interface for the GUI
     def send(self, cmd, arg=None):
         self.cmds.put((cmd, arg))
 
@@ -74,8 +74,8 @@ class Engine(threading.Thread):
         try:
             self._run()
         except Exception:
-            self.log.exception("Errore nel motore")
-            self._set(status="errore", busy="errore: vedi logs/latest.log")
+            self.log.exception("Engine error")
+            self._set(status="error", busy="error: see logs/latest.log")
 
     def _setup(self):
         cfg = self.cfg
@@ -94,27 +94,27 @@ class Engine(threading.Thread):
         if c["exposure"] is not None:
             cam.set_exposure(c["exposure"])
         self.log.info("Webcam: %s | monitor: %s", cam.info(), self.mon)
-        self._set(status="avvio", busy="")
+        self._set(status="starting", busy="")
         return True
 
     def _open_camera(self, cam, c):
-        """Apre la webcam, riprovando finché non è collegata. False se nel frattempo si chiude l'app."""
+        """Opens the webcam, retrying until it is connected. False if the app closes in the meantime."""
         warned = False
         while self.running:
             try:
                 if c.get("auto_mode"):
-                    self._set(busy="prova formati webcam...")
+                    self._set(busy="testing webcam formats...")
                     real, mode = cam.probe(c["modes"], c["min_fps"], (lambda _t: None) if warned else self.log.info)
-                    self.log.info("Scelta webcam: %s (%.1f fps)", mode, real)
+                    self.log.info("Webcam chosen: %s (%.1f fps)", mode, real)
                 cam.open()
                 return True
             except RuntimeError as e:
                 if not warned:
-                    self.log.warning("%s Riprovo finche' non e' collegata.", e)
+                    self.log.warning("%s Retrying until it is connected.", e)
                     warned = True
                 with self.lock:
                     self.preview = self.no_camera
-                    self.state.update(status="webcam", busy="", lights=self._lights_state(), reason="webcam non collegata")
+                    self.state.update(status="webcam", busy="", lights=self._lights_state(), reason="webcam not connected")
             t_end = time.perf_counter() + 2.0
             while self.running and time.perf_counter() < t_end:
                 self._run_commands(camera_ready=False)
@@ -122,10 +122,10 @@ class Engine(threading.Thread):
         return False
 
     def _sweep(self):
-        self._set(busy="ricerca esposizione: tieni ferma la webcam sul monitor (~15 s)")
+        self._set(busy="exposure search: hold the webcam still on the monitor (~15 s)")
         self.mouse.release_all()
         border = not self._own_border(foreground_process())
-        self._set(show_border=border)                              # serve il bordo da cercare
+        self._set(show_border=border)                              # the border to look for is needed
         if border:
             time.sleep(0.8)
         exposure_sweep(self.cam, self.pipe.score_frame, self.cfg["camera"]["sweep"], time.sleep, self.log.info)
@@ -136,7 +136,7 @@ class Engine(threading.Thread):
             while True:
                 cmd, arg = self.cmds.get_nowait()
                 if cmd in ("sweep", "save") and not camera_ready:
-                    self.log.info("Comando ignorato: webcam non collegata")
+                    self.log.info("Command ignored: webcam not connected")
                 else:
                     self._handle(cmd, arg)
         except queue.Empty:
@@ -147,12 +147,12 @@ class Engine(threading.Thread):
             self._sweep()
         elif cmd == "save":
             save_local(self.cfg, self.cam, self.pipe, self.mi)
-            self.log.info("Impostazioni salvate")
-            self._set(busy="impostazioni salvate")
-            self.busy_until = time.perf_counter() + 3.0         # il messaggio sparisce dopo 3 s
+            self.log.info("Settings saved")
+            self._set(busy="settings saved")
+            self.busy_until = time.perf_counter() + 3.0         # the message disappears after 3 s
         elif cmd == "sensor_only":
             self.pipe.sensor_only = bool(arg)
-            if arg and not self.lights.use_sensor:              # le due modalità si escludono
+            if arg and not self.lights.use_sensor:              # the two modes exclude each other
                 self._use_sensor(True)
         elif cmd == "no_sensor":
             self._use_sensor(not arg)
@@ -166,28 +166,28 @@ class Engine(threading.Thread):
             self.running = False
 
     def _use_sensor(self, on):
-        """Con o senza sensor bar; la scelta resta per i prossimi avvii."""
+        """With or without the sensor bar; the choice is kept for the next starts."""
         self.cfg["sensor_bar"]["enabled"] = self.lights.use_sensor = on
         if not on:
             self.pipe.sensor_only = False
         self._set(no_sensor=not on, sensor_only=self.pipe.sensor_only)
         save_local_keys({"sensor_bar": {"enabled": on}})
-        self.log.info("Sensor bar: %s", "in uso" if on else "non usata, basta il bordo bianco")
+        self.log.info("Sensor bar: %s", "in use" if on else "not used, the white border is enough")
 
     def _own_border(self, process):
-        """True se il programma in primo piano disegna gia' da se' il bordo (MAME avviato dall'app)."""
+        """True if the foreground program already draws the border by itself (MAME started by the app)."""
         names = self.cfg.get("app", {}).get("focus_processes", ["mame.exe"])
         return process in [n.lower() for n in names]
 
     def _emulator_front(self, fg):
-        """Gioco in primo piano, se è di un emulatore avviato da qui e diverso da MAME; altrimenti None."""
+        """Foreground game, if it belongs to an emulator started from here other than MAME; otherwise None."""
         game = self.game
         if game is None or emulators.split(game[0])[0] is None or game[1].poll() is not None:
             return None
         return game if fg == os.path.basename(game[1].args[0]).lower() else None
 
     def _gun_buttons(self, now, emu, fg):
-        """Pulsanti destro e centrale del mouse nella pistola: solo con un gioco avviato da qui in primo piano."""
+        """Right and middle buttons of the mouse in the gun: only with a game started from here in the foreground."""
         mame = emu is None and self._own_border(fg)
         if self.paused or not (emu or mame):
             if self.hook.active:
@@ -208,10 +208,10 @@ class Engine(threading.Thread):
         self.keys.hold(keys)
 
     def _close_on_esc(self, emu, esc, now):
-        """Esc nel gioco di un altro emulatore lo chiude (MAME lo fa da sé); se non si chiude, lo termina."""
+        """Esc in the game of another emulator closes it (MAME does it by itself); if it does not close, it is terminated."""
         if emu and esc and self.closing is None:
             self.closing = (emu[1], now)
-            self.log.info("Esc: chiudo %s", emu[0])
+            self.log.info("Esc: closing %s", emu[0])
             emulators.close(emu[1])
         if self.closing and (self.closing[0].poll() is not None or now - self.closing[1] > CLOSE_WAIT_S):
             if self.closing[0].poll() is None:
@@ -219,7 +219,7 @@ class Engine(threading.Thread):
             self.closing = None
 
     def _move(self, emu, x, y):
-        """Porta il mouse (o il puntatore del gioco) nel punto mirato."""
+        """Moves the mouse (or the game pointer) to the aim point."""
         if emu is None:
             self.mouse.move(x, y)
             return
@@ -247,7 +247,7 @@ class Engine(threading.Thread):
         n_ok = n_tot = 0
         ring_streak, swept, was_active, pause_down, reloading = 0, False, False, False, False
         reload_shot = EdgeReload(mon)
-        held_since, need_release = 0.0, False                      # ripresa dalla pausa con il grilletto
+        held_since, need_release = 0.0, False                      # resume from pause with the trigger
         fg = ""
         while self.running:
             self._run_commands(camera_ready=not cam.lost)
@@ -257,18 +257,18 @@ class Engine(threading.Thread):
                 self._set(busy="")
             if now - t_focus > 0.2:
                 fg, t_focus = foreground_process(), now
-            pd = bool(gk(VK_PAUSE) & 0x8000)                       # Pausa: pausa/ripresa immediata
+            pd = bool(gk(VK_PAUSE) & 0x8000)                       # Pause: immediate pause/resume
             if pd and not pause_down:
                 self.paused = not self.paused
-                self.log.info("Pausa (tasto): %s", self.paused)
+                self.log.info("Pause (key): %s", self.paused)
             pause_down = pd
             trigger = bool(gk(trigger_vk) & 0x8000)
-            held = trigger or bool(gk(VK_LBUTTON) & 0x8000)        # anche il sinistro del mouse nella pistola
-            if self.paused and held and self.lights.control:    # in pausa, puntando lo schermo: grilletto a lungo = riprendi
+            held = trigger or bool(gk(VK_LBUTTON) & 0x8000)        # also the left button of the mouse in the gun
+            if self.paused and held and self.lights.control:    # paused, pointing at the screen: long trigger = resume
                 held_since = held_since or now
                 if now - held_since > RESUME_HOLD_S:
-                    self.paused, need_release = False, True        # il colpo usato per riprendere non deve sparare
-                    self.log.info("Ripresa con il grilletto")
+                    self.paused, need_release = False, True        # the shot used to resume must not fire
+                    self.log.info("Resumed with the trigger")
             else:
                 held_since = 0.0
             need_release = need_release and trigger
@@ -280,7 +280,7 @@ class Engine(threading.Thread):
             emu = self._emulator_front(fg)
             self._gun_buttons(now, emu, fg)
             self._close_on_esc(emu, bool(gk(VK_ESCAPE) & 0x8000), now)
-            if cam.lost:                                           # webcam scollegata: niente mira, mouse libero
+            if cam.lost:                                           # webcam disconnected: no aim, mouse free
                 mouse.release_all()
                 was_active = False
                 self.lights.webcam_lost()
@@ -288,7 +288,7 @@ class Engine(threading.Thread):
                     self.preview = self.no_camera
                     self.state.update(status="webcam", ok=False, fps=0.0, valid_pct=0, pair=False, control=False,
                                       lights=self._lights_state(), show_border=False,
-                                      focus_app=fg, paused=self.paused, reason="webcam non collegata")
+                                      focus_app=fg, paused=self.paused, reason="webcam not connected")
                 time.sleep(0.05)
                 continue
             game = self.game
@@ -298,7 +298,7 @@ class Engine(threading.Thread):
                 mouse.hold(set())
             shot = reload_shot.step(now, bool(gk(ACTION_VK) & 0x8000), not self.paused and game is not None and
                                     game[0] in EDGE_RELOAD and self._own_border(fg))
-            if shot:                                               # ricarica: vale anche se non si punta lo schermo
+            if shot:                                               # reload: works even when not pointing at the screen
                 mouse.move(*shot[0])
                 mouse.left(shot[1])
             elif reloading:
@@ -321,8 +321,8 @@ class Engine(threading.Thread):
                 swept = True
                 self._sweep()
             if self.lights.update(now, int(f[::8, ::8].max()) >= 60, pipe.pair is not None, pipe.monitor_ok, det.ok, st.ok):
-                self.log.info("Semafori verdi: la pistola comanda il mouse" if self.lights.control else
-                              "Schermo non piu' visto: mouse libero")
+                self.log.info("Lights green: the gun controls the mouse" if self.lights.control else
+                              "Screen no longer seen: mouse free")
             active = self.lights.control and not self.paused
             if was_active and not active and not shot:
                 mouse.release_all()
@@ -331,9 +331,9 @@ class Engine(threading.Thread):
                 if st.ok and st.on_screen:
                     self._move(emu, float(st.aim[0]), float(st.aim[1]))
                 mouse.left(fire)
-            status = ("pausa" if self.paused else "inattivo" if not active else
-                      "bordo" if (st.ok and st.source == "bordo") else
-                      "sensor bar" if st.ok else "perso")
+            status = ("paused" if self.paused else "idle" if not active else
+                      "border" if (st.ok and st.source == "border") else
+                      "sensor bar" if st.ok else "lost")
             self._set(status=status, ok=st.ok, source=st.source if st.ok else "", fps=cam.fps, proc_ms=proc,
                       pair=pipe.pair is not None, calib=pipe.sbar.calib is not None, focus_app=fg, control=active,
                       lights=self._lights_state(), show_border=self._border_wanted(fg, now),
@@ -341,12 +341,12 @@ class Engine(threading.Thread):
                       reason=det.reason, exposure="auto" if cam.auto_exposure else f"{cam.exposure:.0f}",
                       sensor_only=pipe.sensor_only, no_sensor=not self.lights.use_sensor, paused=self.paused,
                       aim=None if not st.ok else (int(st.aim[0]), int(st.aim[1])))
-            if now - t_prev > 0.1:                                 # anteprima ~10 al secondo
+            if now - t_prev > 0.1:                                 # preview ~10 times a second
                 t_prev = now
                 self._make_preview(f, det, pipe.pair)
             if now - t_stat >= 2.0:
                 self._set(valid_pct=int(100 * n_ok / max(n_tot, 1)))
-                self.log.info("STAT %.1f fps | elab %.1f ms | validi %d%% | stato %s | semafori %s | fonte %s | IR %s | focus %s | %s",
+                self.log.info("STAT %.1f fps | proc %.1f ms | valid %d%% | status %s | lights %s | source %s | IR %s | focus %s | %s",
                               cam.fps, proc, 100 * n_ok / max(n_tot, 1), status,
                               "/".join(self._lights_state().values()), st.source, pipe.pair is not None,
                               fg, det.reason)

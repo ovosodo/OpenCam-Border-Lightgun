@@ -1,4 +1,4 @@
-"""Geometria: ordinamento angoli, raffinamento dei lati, omografie, griglie."""
+"""Geometry: corner ordering, side refinement, homographies, grids."""
 import cv2
 import numpy as np
 
@@ -6,13 +6,13 @@ UNIT_SQUARE = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=np.float32)
 
 
 def rect_corners(x0, y0, x1, y1):
-    """Angoli di un rettangolo in ordine TL, TR, BR, BL."""
+    """Corners of a rectangle in TL, TR, BR, BL order."""
     return np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], dtype=np.float32)
 
 
 def order_corners(pts):
-    """Ordina 4 punti come TL, TR, BR, BL (immagine, y verso il basso).
-    Valido finché la camera è ruotata (roll) entro circa +-45 gradi."""
+    """Orders 4 points as TL, TR, BR, BL (image, y pointing down).
+    Valid while the camera roll stays within about +-45 degrees."""
     p = np.asarray(pts, dtype=np.float32).reshape(-1, 2)
     c = p.mean(axis=0)
     ang = np.arctan2(p[:, 1] - c[1], p[:, 0] - c[0])
@@ -22,8 +22,8 @@ def order_corners(pts):
 
 
 def looks_like_screen(H_screen2cam, cam_w, cam_h, tol=0.05):
-    """True se il quadrilatero è lo schermo visto in prospettiva: con una webcam normale (45-80 gradi) i due lati dello
-    schermo devono risultare perpendicolari e nelle proporzioni giuste. Scarta finestre e oggetti di altra forma."""
+    """True if the quadrilateral is the screen seen in perspective: with a normal webcam (45-80 degrees) the two sides of the
+    screen must come out perpendicular and in the right proportions. Rejects windows and objects of other shapes."""
     H = np.array([[1, 0, -cam_w / 2.0], [0, 1, -cam_h / 2.0], [0, 0, 1]]) @ np.asarray(H_screen2cam, np.float64)
     for f in np.linspace(0.6, 1.2, 13) * cam_w:
         a, b = H[:, 0] / (f, f, 1.0), H[:, 1] / (f, f, 1.0)
@@ -49,10 +49,10 @@ def _intersect(l1, l2):
 
 
 def refine_quad(contour, corners, corner_margin=0.1):
-    """Raffina i 4 angoli: ogni punto del contorno va al lato più vicino,
-    una retta per lato (cv2.fitLine, Huber), intersezione dei lati adiacenti.
-    Usa tutto il lato, non solo l'angolo: è la base della futura ricostruzione
-    del bordo parzialmente visibile. Restituisce None se non affidabile."""
+    """Refines the 4 corners: every contour point goes to the nearest side,
+    one line per side (cv2.fitLine, Huber), intersection of adjacent sides.
+    Uses the whole side, not just the corner: it is the basis for reconstructing
+    a partly visible border. Returns None if not reliable."""
     pts = contour.reshape(-1, 2).astype(np.float32)
     n = len(corners)
     dists = np.stack([_point_segment_dist(pts, corners[k], corners[(k + 1) % n])
@@ -91,7 +91,7 @@ def transform_points(H, pts):
 
 
 def grid_segments(n):
-    """Segmenti di una griglia n x n nel quadrato unitario: (2*(n+1), 2, 2)."""
+    """Segments of an n x n grid in the unit square: (2*(n+1), 2, 2)."""
     segs = []
     for i in range(n + 1):
         u = i / n
@@ -101,8 +101,8 @@ def grid_segments(n):
 
 
 def draw_warped_grid(img, H_unit, n, color, thickness=1):
-    """Disegna una griglia n x n trasformata da H_unit (quadrato unitario -> img).
-    Un'omografia manda rette in rette: basta trasformare gli estremi."""
+    """Draws an n x n grid transformed by H_unit (unit square -> img).
+    A homography maps lines to lines: transforming the end points is enough."""
     pts = transform_points(H_unit, grid_segments(n).reshape(-1, 2)).reshape(-1, 2, 2)
     for a, b in pts:
         if np.all(np.isfinite(a)) and np.all(np.isfinite(b)):

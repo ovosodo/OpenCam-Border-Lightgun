@@ -1,4 +1,4 @@
-"""Copertine dei giochi: cartella covers\\<nome rom>.png (o .jpg, .jpeg, .webp) accanto al programma."""
+"""Game covers: folder covers\\<rom name>.png (or .jpg, .jpeg, .webp) next to the program."""
 from PIL import Image, ImageTk
 
 from core.config import ROOT
@@ -8,12 +8,12 @@ EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
 
 
 def find_cover(rom):
-    """Percorso della copertina, oppure None."""
+    """Path of the cover, or None."""
     return next((p for p in (COVERS / (rom + ext) for ext in EXTENSIONS) if p.is_file()), None)
 
 
 class CoverCache:
-    """Carica le copertine ridimensionate solo quando servono. None = copertina assente."""
+    """Loads the resized covers only when needed. None = no cover."""
     def __init__(self):
         self.images = {}
 
@@ -27,7 +27,7 @@ class CoverCache:
     def get(self, rom, size):
         key = (rom, size)
         if key not in self.images:
-            if len(self.images) > 400:                    # limita la memoria con raccolte molto grandi
+            if len(self.images) > 400:                    # limits memory with very large collections
                 self.images.clear()
             self.images[key] = self._load(rom, size)
         return self.images[key]

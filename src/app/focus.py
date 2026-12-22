@@ -1,4 +1,4 @@
-"""Nome dell'eseguibile della finestra in primo piano (per attivare la pistola solo quando il gioco ha il focus)."""
+"""Executable name of the foreground window (to enable the gun only when the game has the focus)."""
 import ctypes
 import os
 from ctypes import wintypes

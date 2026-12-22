@@ -1,6 +1,6 @@
-"""Giochi SNES da mouse: il mouse della console dice solo "spostati di tanto", quindi il puntatore del gioco non resterebbe sotto la
-mira. Qui la posizione del puntatore viene scritta direttamente nella memoria del gioco, dentro Snes9x. Gli indirizzi valgono solo
-per la versione di Snes9x in EXE_MD5; per aggiungere un gioco serve trovare dove tiene il suo puntatore."""
+"""SNES mouse games: the console mouse only says "move by this much", so the game pointer would not stay under the
+aim. Here the pointer position is written directly into the game memory, inside Snes9x. The addresses are valid only
+for the Snes9x version in EXE_MD5; adding a game requires finding where it keeps its pointer."""
 import ctypes
 import hashlib
 import os
@@ -8,7 +8,7 @@ from ctypes import wintypes
 from pathlib import Path
 
 EXE_MD5 = {"1c83f27176c656394884d95d48431264"}        # snes9x-x64.exe 1.63
-ACCESS = 0x0438                                      # lettura, scrittura e interrogazione della memoria
+ACCESS = 0x0438                                      # memory read, write and query
 
 
 class _Memory:
@@ -20,13 +20,13 @@ class _Memory:
         self.k.CloseHandle.argtypes = [wintypes.HANDLE]
         self.h = self.k.OpenProcess(ACCESS, False, pid)
         if not self.h:
-            raise OSError("memoria di Snes9x non accessibile")
+            raise OSError("Snes9x memory not accessible")
         psapi = ctypes.WinDLL("psapi")
         psapi.EnumProcessModules.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p]
         mods, need = (ctypes.c_void_p * 1)(), wintypes.DWORD()
         if not psapi.EnumProcessModules(self.h, mods, ctypes.sizeof(mods), ctypes.byref(need)):
             self.close()
-            raise OSError("programma Snes9x non leggibile")
+            raise OSError("Snes9x program not readable")
         self.base = mods[0]
 
     def get(self, at, size):
@@ -45,11 +45,11 @@ class _Memory:
 
 def _thunderbolt(m, x, y):
     m.put(0xb92418, min(max(round(x), 16), 240), 2)
-    m.put(0xb9241a, min(max(round(y + 2), 16), 208), 2)            # il mirino è disegnato 2 righe più su
+    m.put(0xb9241a, min(max(round(y + 2), 16), 208), 2)            # the crosshair is drawn 2 lines higher
 
 
 def _shien(m, x, y):
-    """Il puntatore segue lo sfondo che scorre; x e y in 256esimi di pixel. Scrive solo durante l'azione."""
+    """The pointer follows the scrolling background; x and y in 1/256 of a pixel. Writes only during the action."""
     px, py, shown_x, shown_y, scroll = m.get(0xb930fa, 3), m.get(0xb930fe, 2), m.get(0xb922a6, 2), m.get(0xb922aa, 2), m.get(0xb92016, 3)
     if None in (px, py, shown_x, shown_y, scroll) or abs((px >> 8) - shown_x) > 12 or abs((py >> 8) + 24 - shown_y) > 12:
         return
@@ -61,25 +61,25 @@ GAMES = {"operationthunderbolt": _thunderbolt, "shiensrevenge": _shien}
 
 
 def writer(name):
-    """Funzione che sposta il puntatore di questo gioco, o None se il gioco usa una pistola vera."""
+    """Function that moves the pointer of this game, or None if the game uses a real gun."""
     n = "".join(c for c in name.casefold() if c.isalnum())
     return next((f for k, f in GAMES.items() if k in n), None)
 
 
 class Pointer:
-    """Collegamento con la memoria di uno Snes9x in esecuzione."""
+    """Link to the memory of a running Snes9x."""
 
     def __init__(self, proc, name):
         self.pid, self.write, self.error, self.mem = proc.pid, writer(name), "", None
         try:
             if os.name != "nt" or hashlib.md5(Path(proc.args[0]).read_bytes()).hexdigest() not in EXE_MD5:
-                raise OSError("questa versione di Snes9x non è quella provata (1.63 a 64 bit)")
+                raise OSError("this Snes9x version is not the tested one (1.63, 64-bit)")
             self.mem = _Memory(proc.pid)
         except OSError as e:
             self.error = str(e)
 
     def move(self, x, y):
-        """x, y in pixel dell'immagine SNES (256x224)."""
+        """x, y in pixels of the SNES picture (256x224)."""
         if self.mem:
             self.write(self.mem, x, y)
 

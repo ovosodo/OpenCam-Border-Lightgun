@@ -1,4 +1,4 @@
-"""Vista "Griglia": riquadri quadrati con copertina, titolo e pallino dei preferiti. Disegna solo i riquadri visibili."""
+""""Grid" view: square tiles with cover, title and favourite dot. Draws only the visible tiles."""
 import tkinter as tk
 from tkinter import font as tkfont, ttk
 
@@ -7,16 +7,16 @@ from app.covers import CoverCache
 from ui.theme import ACCENT, DIM, FIELD, KEY, LINE, OFF, ON, TEXT
 from ui.tooltip import ToolTip
 
-PAD, TEXT_H = 14, 40                                      # margine tra i riquadri, altezza del titolo (2 righe)
-DOT, DOT_HIT = 36, 50                                   # diametro del pallino e lato della zona colpibile
+PAD, TEXT_H = 14, 40                                      # gap between tiles, title height (2 lines)
+DOT, DOT_HIT = 36, 50                                   # dot diameter and side of the hit area
 
 
 class GamesGrid(ttk.Frame):
-    """on_shot(rom): riquadro colpito; on_select(rom): selezione con le frecce; on_favorite(rom): pallino colpito."""
+    """on_shot(rom): tile hit; on_select(rom): selection with the arrows; on_favorite(rom): dot hit."""
     def __init__(self, parent, lists, tile, on_shot, on_select, on_favorite, on_launch):
         super().__init__(parent)
         self.games, self.selected, self.tile, self.lists = [], None, tile, lists
-        self.hover = None                                 # riquadro sotto il mirino
+        self.hover = None                                 # tile under the crosshair
         self.on_shot, self.on_select, self.on_favorite = on_shot, on_select, on_favorite
         self.covers = CoverCache()
         self.font = tkfont.Font(family="Segoe UI", size=9, weight="bold")
@@ -36,11 +36,11 @@ class GamesGrid(ttk.Frame):
         for key, step in (("Left", lambda: -1), ("Right", lambda: 1),
                           ("Up", lambda: -self._cols()), ("Down", lambda: self._cols())):
             c.bind(f"<{key}>", lambda e, s=step: self._move(s()))
-        ToolTip(c, "Un colpo sul gioco lo seleziona, un altro colpo lo avvia. Il pallino in alto a destra lo aggiunge ai "
-                   "preferiti (pieno) o lo toglie (vuoto); i preferiti sono sempre in cima.", delay_ms=1500)
-        ToolTip(self.bar, "Scorre i giochi (funziona anche la rotella del mouse).")
+        ToolTip(c, "One shot on a game selects it, another shot starts it. The dot at the top right adds it to the "
+                   "favourites (filled) or removes it (empty); favourites are always at the top.", delay_ms=1500)
+        ToolTip(self.bar, "Scrolls the games (the mouse wheel works too).")
 
-    # ---------- dati
+    # ---------- data
     @property
     def order(self):
         return self.games
@@ -52,7 +52,7 @@ class GamesGrid(ttk.Frame):
         self._see_selected()
 
     def page(self, direction):
-        """Scorre di una pagina intera di righe."""
+        """Scrolls by a whole page of rows."""
         c, ch = self.canvas, self._cell()[1]
         rows = max(1, (c.winfo_height() - PAD) // ch)
         c.yview_moveto((c.canvasy(0) + direction * rows * ch) / float(c.cget("scrollregion").split()[3]))
@@ -103,7 +103,7 @@ class GamesGrid(ttk.Frame):
         elif y + ch + PAD > top + view:
             c.yview_moveto((y + ch + PAD - view) / total)
 
-    # ---------- disegno
+    # ---------- drawing
     def _scrolled(self, first, last):
         self.bar.set(first, last)
         self._draw()
@@ -131,7 +131,7 @@ class GamesGrid(ttk.Frame):
             c.create_text(x + w // 2, y + h // 2, text=emulators.split(rom)[1], width=w - 8, fill=DIM, font=("Segoe UI", 10))
         c.create_text(x + w // 2, y + h + 4, anchor="n", justify="center", text=self._two_lines(title, w),
                       font=self.font, fill=OFF if rom in self.lists.hidden else TEXT)
-        if emulators.split(rom)[0]:                       # etichetta del sistema, solo per i giochi non di MAME
+        if emulators.split(rom)[0]:                       # system label, only for non-MAME games
             t = c.create_text(x + 8, y + 6, anchor="nw", text=emulators.label(rom), font=self.font, fill=TEXT)
             x0, y0, x1, y1 = c.bbox(t)
             c.tag_raise(t, c.create_rectangle(x0 - 5, y0 - 3, x1 + 5, y1 + 3, fill=ON, outline=LINE))
@@ -141,7 +141,7 @@ class GamesGrid(ttk.Frame):
                       fill="#ffcc33" if on else "#202020", outline="#ffcc33" if on else "#ffffff")
 
     def _two_lines(self, text, width):
-        """Titolo su due righe al massimo, con i puntini se non ci sta."""
+        """Title on two lines at most, with an ellipsis if it does not fit."""
         lines, words = [""], text.split()
         for n, word in enumerate(words):
             joined = (lines[-1] + " " + word).strip()
@@ -173,7 +173,7 @@ class GamesGrid(ttk.Frame):
         if i is None:
             return
         cw, ch = self._cell()
-        x = event.x - PAD - (i % self._cols()) * cw                    # posizione dentro il riquadro
+        x = event.x - PAD - (i % self._cols()) * cw                    # position inside the tile
         y = self.canvas.canvasy(event.y) - PAD - (i // self._cols()) * ch
         if x >= self.tile - DOT_HIT and y <= DOT_HIT:
             self.on_favorite(self.games[i][0])

@@ -1,5 +1,5 @@
-"""Camera Engine: acquisizione in un thread separato, si tiene solo l'ultimo
-fotogramma (niente coda = meno latenza). Se la webcam si scollega viene riaperta da sola quando torna."""
+"""Camera Engine: capture in a separate thread, only the latest
+frame is kept (no queue = less latency). If the webcam is disconnected it is reopened by itself when it comes back."""
 import logging
 import os
 import threading
@@ -8,7 +8,7 @@ import time
 import cv2
 
 BACKENDS = {"dshow": cv2.CAP_DSHOW, "msmf": cv2.CAP_MSMF, "any": cv2.CAP_ANY}
-# Webcam scollegata: DirectShow non dà errore, ma restituisce immagini vecchie o nere dopo circa 1 s di attesa
+# Disconnected webcam: DirectShow gives no error, but returns old or black images after about 1 s of waiting
 SLOW_READ_S, MAX_BAD_READS, MAX_ERROR_S, RETRY_S = 0.8, 3, 2.0, 2.0
 
 
@@ -23,7 +23,7 @@ class Camera:
         self.cap = None
         self.fps = 0.0
         self.errors = 0
-        self.lost = False                        # True finché la webcam è scollegata
+        self.lost = False                        # True while the webcam is disconnected
         self.exposure = None
         self.auto_exposure = True
         self._lock = threading.Lock()
@@ -41,7 +41,7 @@ class Camera:
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
         cap.set(cv2.CAP_PROP_FPS, fps)
-        if fourcc:   # con DirectShow a volte va ripetuto dopo la risoluzione
+        if fourcc:   # with DirectShow it sometimes has to be repeated after the resolution
             cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*fourcc))
         cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
         return cap
@@ -58,29 +58,29 @@ class Camera:
         return n / dt if dt > 0 else 0.0
 
     def probe(self, modes, min_fps=25, log=print):
-        """Prova le modalità [backend, fourcc, w, h, fps] in ordine di preferenza e tiene
-        la prima che raggiunge min_fps, altrimenti la più veloce. Misura gli FPS reali."""
+        """Tries the modes [backend, fourcc, w, h, fps] in order of preference and keeps
+        the first that reaches min_fps, otherwise the fastest. Measures the real FPS."""
         best = None
         for backend, fourcc, w, h, fps in modes:
             cap = self._configure(self.index, backend, fourcc, w, h, fps)
             if cap is None:
-                log(f"  prova {backend} {fourcc} {w}x{h}@{fps}: non si apre")
+                log(f"  trying {backend} {fourcc} {w}x{h}@{fps}: does not open")
                 continue
             real = self._measure_fps(cap)
             fcc = int(cap.get(cv2.CAP_PROP_FOURCC))
             got = "".join(chr((fcc >> 8 * i) & 0xFF) for i in range(4)).strip("\x00")
             gw, gh = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
             got = "".join(ch for ch in got if ch.isprintable())
-            log(f"  prova {backend} {fourcc} {w}x{h}@{fps}: ottenuto {got or '?'} {gw}x{gh}, {real:.1f} fps reali")
+            log(f"  trying {backend} {fourcc} {w}x{h}@{fps}: got {got or '?'} {gw}x{gh}, {real:.1f} real fps")
             if real >= min_fps:
                 best = (real, (backend, fourcc, w, h, fps))
-                self._probe_cap = cap            # resta aperta: MSMF può impiegare decine di secondi ad aprirsi
+                self._probe_cap = cap            # kept open: MSMF can take tens of seconds to open
                 break
             cap.release()
             if best is None or real > best[0] + 2:
                 best = (real, (backend, fourcc, w, h, fps))
         if best is None:
-            raise RuntimeError(f"Webcam {self.index} non disponibile con nessuna modalità")
+            raise RuntimeError(f"Webcam {self.index} not available in any mode")
         self.backend, self.fourcc, self.width, self.height, self.fps_req = best[1]
         return best
 
@@ -89,8 +89,8 @@ class Camera:
             self._configure(self.index, self.backend, self.fourcc, self.width, self.height, self.fps_req)
         self._probe_cap = None
         if cap is None:
-            raise RuntimeError(f"Webcam {self.index} non disponibile (backend {self.backend}). "
-                               "Prova start.bat --list oppure --backend msmf")
+            raise RuntimeError(f"Webcam {self.index} not available (backend {self.backend}). "
+                               "Try scripts\\start.bat --list or --backend msmf")
         self.cap = cap
         self.exposure = cap.get(cv2.CAP_PROP_EXPOSURE)
         self._running = True
@@ -105,7 +105,7 @@ class Camera:
         return {"width": int(c.get(cv2.CAP_PROP_FRAME_WIDTH)),
                 "height": int(c.get(cv2.CAP_PROP_FRAME_HEIGHT)),
                 "fps_dichiarati": c.get(cv2.CAP_PROP_FPS), "fourcc": fcc_s,
-                "backend": self.backend, "esposizione": self.exposure}
+                "backend": self.backend, "exposure": self.exposure}
 
     def _loop(self):
         n, t0 = 0, time.perf_counter()
@@ -133,9 +133,9 @@ class Camera:
                 self.fps, n, t0 = n / (t - t0), 0, t
 
     def _reconnect(self):
-        """Chiude la webcam e riprova ad aprirla finché non torna, con lo stesso formato e la stessa esposizione."""
+        """Closes the webcam and keeps trying to reopen it until it comes back, with the same format and exposure."""
         log = logging.getLogger("opencam")
-        log.warning("Webcam scollegata o bloccata: attendo che torni")
+        log.warning("Webcam disconnected or stuck: waiting for it to come back")
         self.lost, self.fps = True, 0.0
         self.cap.release()
         while self._running:
@@ -146,7 +146,7 @@ class Camera:
                     if not self.auto_exposure:
                         self.set_exposure(self.exposure)
                     self.lost = False
-                    log.info("Webcam ricollegata: %s", self.info())
+                    log.info("Webcam reconnected: %s", self.info())
                     return
                 cap.release()
             t_end = time.perf_counter() + RETRY_S
@@ -155,7 +155,7 @@ class Camera:
 
     @staticmethod
     def _is_alive(cap, tries=8):
-        """True se arrivano due immagini di fila senza attese (la prima può essere lenta)."""
+        """True if two images arrive in a row without waiting (the first can be slow)."""
         good = 0
         for _ in range(tries):
             t = time.perf_counter()
@@ -166,23 +166,23 @@ class Camera:
         return False
 
     def latest(self):
-        """(numero fotogramma, immagine, istante di arrivo perf_counter)."""
+        """(frame number, image, arrival time perf_counter)."""
         with self._lock:
             return self._seq, self._frame, self._t
 
     def set_exposure(self, value):
-        # DirectShow: valore ~ log2(secondi), tipicamente da -13 a 0. Dipende dal driver.
+        # DirectShow: value ~ log2(seconds), typically from -13 to 0. Depends on the driver.
         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
         self.cap.set(cv2.CAP_PROP_EXPOSURE, float(value))
         self.exposure, self.auto_exposure = float(value), False
-        return self.cap.get(cv2.CAP_PROP_EXPOSURE)          # valore riletto dal driver
+        return self.cap.get(cv2.CAP_PROP_EXPOSURE)          # value read back from the driver
 
     def set_auto_exposure(self):
         self.cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.75)
         self.auto_exposure = True
 
     def show_settings(self):
-        """Apre la finestra delle impostazioni del driver (solo DirectShow)."""
+        """Opens the driver settings window (DirectShow only)."""
         self.cap.set(cv2.CAP_PROP_SETTINGS, 1)
 
     def close(self):

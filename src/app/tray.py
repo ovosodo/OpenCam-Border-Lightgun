@@ -1,5 +1,5 @@
-"""Icona nella tray di Windows (pystray): colore = stato, menu con i comandi principali.
-Nota: i menu della tray di Windows non supportano tooltip; il tooltip dell'icona mostra lo stato."""
+"""Windows tray icon (pystray): colour = status, menu with the main commands.
+Note: Windows tray menus do not support tooltips; the icon tooltip shows the status."""
 import pystray
 from PIL import Image, ImageDraw
 
@@ -20,12 +20,12 @@ class Tray:
         self.engine, self.window = engine, window
         self.last = None
         menu = pystray.Menu(
-            pystray.MenuItem("Mostra finestra", self._show, default=True),
-            pystray.MenuItem("Pausa", self._pause, checked=lambda i: self.engine.snapshot()[0]["paused"]),
-            pystray.MenuItem("Solo sensor bar", self._sensor,
+            pystray.MenuItem("Show window", self._show, default=True),
+            pystray.MenuItem("Pause", self._pause, checked=lambda i: self.engine.snapshot()[0]["paused"]),
+            pystray.MenuItem("Sensor bar only", self._sensor,
                              checked=lambda i: self.engine.snapshot()[0]["sensor_only"]),
-            pystray.MenuItem("Ricerca esposizione", lambda: self.engine.send("sweep")),
-            pystray.MenuItem("Esci", lambda: on_quit()),
+            pystray.MenuItem("Exposure search", lambda: self.engine.send("sweep")),
+            pystray.MenuItem("Quit", lambda: on_quit()),
         )
         self.icon = pystray.Icon("OpenCamLightgun", make_icon_image("#808080"), "OpenCam Lightgun", menu)
 

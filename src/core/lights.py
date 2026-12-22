@@ -1,13 +1,13 @@
-"""Tre semafori: webcam, sensor bar, monitor. Con tre verdi insieme la pistola prende il controllo del mouse.
-Per prenderlo servono tutti e tre; per tenerlo basta continuare a vedere lo schermo (mirando in basso i LED escono
-dall'inquadratura). Si perde dopo HOLD_S secondi senza mira.
-Senza sensor bar (use_sensor falso) il suo semaforo è spento e bastano webcam e monitor."""
-RED, YELLOW, GREEN, OFF = "rosso", "giallo", "verde", "spento"
+"""Three lights: webcam, sensor bar, monitor. With all three green the gun takes control of the mouse.
+All three are needed to take it; to keep it, seeing the screen is enough (aiming low, the LEDs leave the frame).
+It is lost after HOLD_S seconds without aim.
+Without the sensor bar (use_sensor false) its light is off and webcam and monitor are enough."""
+RED, YELLOW, GREEN, OFF = "red", "yellow", "green", "off"
 
-ACQUIRE_S = 0.4          # tre verdi di fila per questo tempo: si prende il controllo
-HOLD_S = 1.0             # senza mira per questo tempo: si lascia il controllo
-LED_HOLD_S = 0.5         # piccoli buchi nel riconoscimento dei LED non spengono il semaforo
-BORDER_HOLD_S = 3.0      # il bordo sullo schermo resta acceso per questo tempo dopo l'ultima volta che è servito
+ACQUIRE_S = 0.4          # three greens in a row for this long: control is taken
+HOLD_S = 1.0             # no aim for this long: control is released
+LED_HOLD_S = 0.5         # short gaps in LED detection do not turn the light off
+BORDER_HOLD_S = 3.0      # the on-screen border stays on for this long after it was last needed
 
 
 class Lights:
@@ -20,8 +20,8 @@ class Lights:
         self.t_green = None
 
     def update(self, t, sees_light, led_seen, monitor_ok, monitor_candidate, aim_ok):
-        """sees_light: l'immagine non è buia; monitor_ok: schermo riconosciuto con certezza; monitor_candidate: c'è
-        qualcosa che gli somiglia; aim_ok: punto mirato disponibile. Restituisce True se il controllo è cambiato."""
+        """sees_light: the image is not dark; monitor_ok: screen recognised for sure; monitor_candidate: something
+        resembles it; aim_ok: aim point available. Returns True if control changed."""
         if led_seen:
             self.t_led = t
         self.webcam = GREEN if sees_light else YELLOW
@@ -46,6 +46,6 @@ class Lights:
         return changed
 
     def border_needed(self, t):
-        """Il bordo bianco serve appena si vede la sensor bar: è lui che fa riconoscere il monitor.
-        Senza sensor bar basta che la webcam veda luce (con la pistola posata vede nero e il bordo si spegne)."""
+        """The white border is needed as soon as the sensor bar is seen: it is what lets the monitor be recognised.
+        Without the sensor bar it is enough that the webcam sees light (with the gun put down it sees black and the border turns off)."""
         return t - self.t_border <= BORDER_HOLD_S

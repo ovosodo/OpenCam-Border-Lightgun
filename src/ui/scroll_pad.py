@@ -1,4 +1,4 @@
-"""Due pulsanti alti, su e giù, per scorrere l'elenco con la pistola: un colpo = una pagina, tenendo premuto continua."""
+"""Two tall buttons, up and down, to scroll the list with the gun: one shot = one page, holding keeps scrolling."""
 import tkinter as tk
 
 from ui.theme import BG, HOVER, ICON, LINE
@@ -13,8 +13,8 @@ class ScrollPad(tk.Frame):
         super().__init__(parent, bg=LINE)
         self.on_page, self.job = on_page, None
         self.columnconfigure(0, weight=1)
-        for row, (icon, direction, tip) in enumerate((("up", -1, "Pagina precedente. Tieni premuto per continuare."),
-                                                      ("down", 1, "Pagina successiva. Tieni premuto per continuare."))):
+        for row, (icon, direction, tip) in enumerate((("up", -1, "Previous page. Hold to keep scrolling."),
+                                                      ("down", 1, "Next page. Hold to keep scrolling."))):
             b = tk.Label(self, text=ICONS[icon], font=(ICON_FAMILY, 26), bg=BG, fg=ICON, cursor="hand2")
             b.grid(row=row, column=0, sticky="nsew", padx=(1, 0), pady=(0, 1))
             self.rowconfigure(row, weight=1, uniform="pad")

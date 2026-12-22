@@ -1,44 +1,52 @@
-"""Preferiti, nascosti e ultimi giocati, salvati in config/giochi.json, e i filtri che li usano."""
+"""Favourites, hidden and recently played games, saved in config/games.json, and the filters that use them.
+config/giochi.json (older versions, Italian keys) is read once and copied into the new file; it is left as it is."""
 import json
 import logging
 import time
 
 from core.config import ROOT
 
-FILE = ROOT / "config" / "giochi.json"
-RECENT = 30                                               # quanti giochi mostra "Ultimi giocati"
-# chiave, icona, testo del pulsante, tooltip, messaggio se vuoto: prima i preferiti, poi gli altri
+FILE = ROOT / "config" / "games.json"
+OLD_FILE = ROOT / "config" / "giochi.json"                # older versions
+RECENT = 30                                               # how many games "Recently played" shows
+# key, icon, button text, tooltip, message when empty: favourites first, then the others
 FILTERS = (
-    ("favorites", "dot", "Preferiti", "Solo i giochi segnati come preferiti (tranne i nascosti).",
-     "nessun preferito: colpisci il pallino di un gioco"),
-    ("visible", "games", "Tutti tranne nascosti", "Tutti i giochi tranne quelli nascosti, prima i preferiti.",
-     "nessun gioco: sono tutti nascosti"),
-    ("recent", "recent", "Ultimi giocati", f"Gli ultimi {RECENT} giochi avviati da qui, dal più recente (tranne i nascosti).",
-     "nessun gioco avviato finora"),
-    ("hidden", "hide", "Nascosti", "Solo i giochi nascosti. Per farne riapparire uno: selezionalo e premi 'Mostra di nuovo'.",
-     "nessun gioco nascosto"),
-    ("all", "all", "Tutti", "Tutti i giochi, compresi quelli nascosti (scritti in grigio).", "nessun gioco"),
+    ("favorites", "dot", "Favourites", "Only the games marked as favourites (except the hidden ones).",
+     "no favourites: hit the dot of a game"),
+    ("visible", "games", "All except hidden", "All games except the hidden ones, favourites first.",
+     "no games: they are all hidden"),
+    ("recent", "recent", "Recently played", f"The last {RECENT} games started from here, most recent first (except the hidden ones).",
+     "no game started so far"),
+    ("hidden", "hide", "Hidden", "Only the hidden games. To bring one back: select it and press 'Show again'.",
+     "no hidden games"),
+    ("all", "all", "All", "All games, including the hidden ones (in grey).", "no games"),
 )
 
 
 class GameLists:
     def __init__(self, path=None):
         self.path = path or FILE
+        migrate = path is None and not self.path.exists() and OLD_FILE.exists()
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+            data = json.loads((OLD_FILE if migrate else self.path).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             data = {}
-        self.favorites, self.hidden = set(data.get("preferiti", [])), set(data.get("nascosti", []))
-        self.played = dict(data.get("giocati", {}))       # nome ROM -> momento dell'ultimo avvio (secondi)
+        if migrate:
+            data = {"favorites": data.get("preferiti", []), "hidden": data.get("nascosti", []), "played": data.get("giocati", {})}
+        self.favorites, self.hidden = set(data.get("favorites", [])), set(data.get("hidden", []))
+        self.played = dict(data.get("played", {}))        # ROM name -> time of the last start (seconds)
+        if migrate:
+            self._save()
+            logging.getLogger("opencam").info("Favourites and hidden games copied from %s to %s", OLD_FILE.name, self.path.name)
 
     def _save(self):
-        data = {"preferiti": sorted(self.favorites), "nascosti": sorted(self.hidden), "giocati": self.played}
-        tmp = self.path.with_suffix(".tmp")               # scrittura in due passi: mai un file a metà
+        data = {"favorites": sorted(self.favorites), "hidden": sorted(self.hidden), "played": self.played}
+        tmp = self.path.with_suffix(".tmp")               # two-step write: never a half-written file
         try:
             tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
             tmp.replace(self.path)
         except OSError as e:
-            logging.getLogger("opencam").warning("Preferiti e nascosti non salvati: %s", e)
+            logging.getLogger("opencam").warning("Favourites and hidden games not saved: %s", e)
 
     def toggle_favorite(self, rom):
         self.favorites ^= {rom}
@@ -53,12 +61,12 @@ class GameLists:
         self._save()
 
     def ordered(self, games, key=lambda g: g[1].casefold(), reverse=False):
-        """Prima i preferiti, poi gli altri; dentro ogni gruppo in ordine di `key`."""
+        """Favourites first, then the others; inside each group in `key` order."""
         games = sorted(sorted(games, key=lambda g: g[0]), key=key, reverse=reverse)
         return sorted(games, key=lambda g: g[0] not in self.favorites)
 
     def apply(self, key, games):
-        """Giochi [(rom, titolo)] del filtro scelto. "recent" è ordinato dal più recente."""
+        """Games [(rom, title)] of the chosen filter. "recent" is sorted most recent first."""
         if key == "all":
             return list(games)
         if key == "hidden":

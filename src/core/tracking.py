@@ -1,4 +1,4 @@
-"""Pointing: dal bordo rilevato all'omografia camera->schermo e al punto mirato."""
+"""Pointing: from the detected border to the camera->screen homography and the aim point."""
 from dataclasses import dataclass
 from typing import Optional
 
@@ -10,12 +10,12 @@ from core.geometry import rect_corners, transform_points
 
 
 def screen_homography(det, screen_w, screen_h, margin, thickness, ransac_px=25.0):
-    """Omografia camera->schermo. Usa il contorno esterno del bordo e, se c'è,
-    anche quello interno (8 punti): la sovraesposizione allarga l'esterno e
-    restringe l'interno, quindi usarli insieme compensa in parte l'errore.
-    Con 8 punti si usa RANSAC: un angolo incoerente (es. cornice chiara del
-    monitor attaccata al bordo) viene scartato senza buttare gli altri.
-    det.outer_rejected = numero di angoli scartati."""
+    """Camera->screen homography. Uses the outer contour of the border and, if present,
+    also the inner one (8 points): overexposure widens the outer one and
+    shrinks the inner one, so using both partly cancels the error.
+    With 8 points RANSAC is used: an inconsistent corner (e.g. a light monitor
+    bezel touching the border) is discarded without throwing away the others.
+    det.outer_rejected = number of discarded corners."""
     det.outer_rejected = 0
     src = [det.outer]
     dst = [rect_corners(margin, margin, screen_w - margin, screen_h - margin)]
@@ -41,8 +41,8 @@ def screen_homography(det, screen_w, screen_h, margin, thickness, ransac_px=25.0
 @dataclass
 class TrackState:
     ok: bool = False
-    aim: Optional[np.ndarray] = None       # punto mirato, pixel schermo
-    aim_raw: Optional[np.ndarray] = None   # senza filtro
+    aim: Optional[np.ndarray] = None       # aim point, screen pixels
+    aim_raw: Optional[np.ndarray] = None   # unfiltered
     on_screen: bool = False
     H_cam2screen: Optional[np.ndarray] = None
     H_screen2cam: Optional[np.ndarray] = None
@@ -50,16 +50,16 @@ class TrackState:
     inner: Optional[np.ndarray] = None
     cam_shape: Optional[tuple] = None
     confidence: float = 0.0
-    source: str = "bordo"                  # "bordo" oppure "sensor bar"
+    source: str = "border"                 # "border" or "sensor bar"
 
 
 class Tracker:
     def __init__(self, cfg, screen_w, screen_h):
-        self.cfg = cfg                       # dict condiviso, modificabile a runtime
+        self.cfg = cfg                       # shared dict, changeable at runtime
         self.w, self.h = screen_w, screen_h
         f = cfg["filter"]
         self.filter = PointFilter(min_cutoff=f["min_cutoff"], beta=f["beta"])
-        self.aim_cam = None                  # punto di mira nell'immagine (None = centro)
+        self.aim_cam = None                  # aim point in the image (None = centre)
 
     def update(self, det, frame_shape, t):
         st = TrackState(cam_shape=frame_shape[:2], confidence=det.confidence)

@@ -1,5 +1,5 @@
-"""Ricerca automatica dell'esposizione della webcam, con verifica che il driver l'abbia applicata.
-`wait(s)` è la funzione di attesa del chiamante (es. cv2.waitKey per le finestre OpenCV, time.sleep in background)."""
+"""Automatic webcam exposure search, checking that the driver actually applied it.
+`wait(s)` is the caller's wait function (e.g. cv2.waitKey for OpenCV windows, time.sleep in the background)."""
 import time
 
 import cv2
@@ -17,8 +17,8 @@ def mean_gray(cam, wait, seconds=0.5):
 
 
 def apply_exposure_verified(cam, ev, expected, wait, log):
-    """Alcuni driver (MSMF) non applicano un nuovo valore dopo una serie di cambi: verifica
-    dalla luminosità dell'immagine e riprova passando per l'automatica."""
+    """Some drivers (MSMF) do not apply a new value after a series of changes: check it
+    from the image brightness and retry going through automatic exposure."""
     for attempt in range(3):
         if attempt:
             cam.set_auto_exposure()
@@ -27,18 +27,18 @@ def apply_exposure_verified(cam, ev, expected, wait, log):
         mean_gray(cam, wait, 0.6)
         g = mean_gray(cam, wait, 0.4)
         ok = expected is None or abs(g - expected) <= max(8.0, 0.3 * expected)
-        log(f"  verifica esposizione {ev}: luminosita' {g:.1f} (attesa {'?' if expected is None else f'{expected:.1f}'})"
-            f" -> {'ok' if ok else 'NON applicata'}")
+        log(f"  exposure check {ev}: brightness {g:.1f} (expected {'?' if expected is None else f'{expected:.1f}'})"
+            f" -> {'ok' if ok else 'NOT applied'}")
         if ok:
             return True
-    log(f"Esposizione {ev} non applicabile: torno all'automatica")
+    log(f"Exposure {ev} cannot be applied: back to automatic")
     cam.set_auto_exposure()
     return False
 
 
 def exposure_sweep(cam, score_frame, values, wait, log):
-    """Prova le esposizioni (dalla più scura) e tiene un valore buono breve (più fps, meno mosso).
-    score_frame(frame, t) -> punteggio. Restituisce il valore scelto o None."""
+    """Tries the exposures (darkest first) and keeps a good short value (more fps, less blur).
+    score_frame(frame, t) -> score. Returns the chosen value or None."""
     results, gray_by_ev = [], {}
     for ev in sorted(values):
         readback = cam.set_exposure(ev)
@@ -57,14 +57,14 @@ def exposure_sweep(cam, score_frame, values, wait, log):
             wait(0.005)
         avg = score / max(n, 1)
         results.append((ev, avg))
-        log(f"  esposizione {ev} (driver: {readback}): punteggio {avg:.2f} su {n} fotogrammi (max 3)")
+        log(f"  exposure {ev} (driver: {readback}): score {avg:.2f} over {n} frames (max 3)")
     best = max(r[1] for r in results)
     good = [ev for ev, sc in results if sc >= best - 0.05]
     choice = (good[1] if len(good) > 2 else good[0]) if best > 0 else None
     if choice is None:
         cam.set_auto_exposure()
-        log("Ricerca esposizione: bordo mai trovato, torno all'automatica")
+        log("Exposure search: border never found, back to automatic")
         return None
-    log(f"Ricerca esposizione: scelta {choice} (punteggio {best:.2f})")
+    log(f"Exposure search: chose {choice} (score {best:.2f})")
     apply_exposure_verified(cam, choice, gray_by_ev.get(choice), wait, log)
     return choice

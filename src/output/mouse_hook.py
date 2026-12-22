@@ -1,6 +1,6 @@
-"""Legge i pulsanti destro e centrale dei mouse fisici e, finché è attivo, non li fa arrivare al gioco. Può fermare anche i movimenti
-fisici: il sensore di un mouse montato nella pistola farebbe tremare la mira. Gli eventi simulati dall'app passano sempre.
-Il controllo è attivo solo tra start() e stop(), in un thread suo, per non toccare il mouse nell'uso normale."""
+"""Reads the right and middle buttons of the physical mice and, while active, keeps them from reaching the game. It can also block
+physical movements: the sensor of a mouse mounted in the gun would make the aim shake. Events simulated by the app always pass.
+The hook is active only between start() and stop(), in its own thread, so the mouse is untouched in normal use."""
 import ctypes
 import os
 import threading
@@ -9,7 +9,7 @@ from ctypes import wintypes
 WH_MOUSE_LL, WM_QUIT, INJECTED = 14, 0x0012, 0x01
 WM_MOUSEMOVE = 0x0200
 BUTTONS = {0x0204: ("right", True), 0x0205: ("right", False), 0x0207: ("middle", True), 0x0208: ("middle", False)}
-TEST_MARK = 0x0C4D                    # eventi simulati con questo segno valgono come fisici (solo per le prove)
+TEST_MARK = 0x0C4D                    # simulated events with this mark count as physical (tests only)
 
 
 class _MSLLHOOKSTRUCT(ctypes.Structure):
@@ -63,16 +63,16 @@ class MouseHook:
                     if pressed:
                         self.down.add(name)
                         return 1
-                    if name in self.down:                  # un rilascio premuto prima dell'avvio deve arrivare a Windows
+                    if name in self.down:                  # a release of a button pressed before the start must reach Windows
                         self.down.discard(name)
                         return 1
             return u.CallNextHookEx(None, code, msg, lparam)
 
         msg = wintypes.MSG()
-        u.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)       # crea la coda dei messaggi del thread
+        u.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)       # creates the thread message queue
         self.tid = ctypes.windll.kernel32.GetCurrentThreadId()
         hook = u.SetWindowsHookExW(WH_MOUSE_LL, callback, None, 0)
-        self.error = "" if hook else f"pulsanti del mouse non leggibili (errore {ctypes.get_last_error()})"
+        self.error = "" if hook else f"mouse buttons cannot be read (error {ctypes.get_last_error()})"
         self.ready.set()
         while u.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
             pass

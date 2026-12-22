@@ -1,22 +1,22 @@
-"""PlayStation con DuckStation. Come per Mesen e Flycast usiamo una copia in ROOT/emulators/duckstation con le nostre impostazioni; lì
-restano anche i salvataggi (memory card). L'immagine è 4:3 a tutta altezza e DuckStation calcola la mira su quella: nessuna correzione."""
+"""PlayStation with DuckStation. As for Mesen and Flycast we use a copy in ROOT/emulators/duckstation with our settings; the saves
+(memory cards) stay there too. The picture is 4:3 at full height and DuckStation computes the aim on it: no correction."""
 import re
 
 from app.emu_copy import own_folder
 from app.game_keys import ACTION_VK
 
-PROGRAM = ("QtPlugins", "resources", "translations")      # sottocartelle del programma: il resto (ROMS, salvataggi) non si copia
-# pistola del gioco secondo l'archivio di DuckStation (resources/gamedb.yaml); per tutti gli altri è la GunCon
+PROGRAM = ("QtPlugins", "resources", "translations")      # program subfolders: the rest (ROMS, saves) is not copied
+# gun of the game according to the DuckStation database (resources/gamedb.yaml); for all others it is the GunCon
 JUSTIFIER = ("cryptkiller", "lethalenforcers", "hornedowl", "diehardtrilogyusa", "diehardtrilogyeurope", "diehardtrilogyjapan")
-NO_GUN = ("galaxian3", "moorhen3")                        # solo mouse o controller
-PEDAL = ("timecrisis",)                                   # si ricarica uscendo dal riparo, con i pulsanti della GunCon
-WALK = ("residentevilsurvivor", "biohazardgunsurvivor")   # A e B girano, lo sparo fuori schermo cammina (due rapidi: indietro)
-LEFT_VK, RIGHT_VK, SIDE = 0x5A, 0x58, 0.3                  # Z e X; parte dello schermo, a ogni lato, che fa girare
+NO_GUN = ("galaxian3", "moorhen3")                        # mouse or controller only
+PEDAL = ("timecrisis",)                                   # reload by leaving cover, with the GunCon buttons
+WALK = ("residentevilsurvivor", "biohazardgunsurvivor")   # A and B turn, the off-screen shot walks (two quick ones: back)
+LEFT_VK, RIGHT_VK, SIDE = 0x5A, 0x58, 0.3                  # Z and X; part of the screen, on each side, that turns
 AIM = {"Pointer": "Pointer-0", "Trigger": "Pointer-0/LeftButton", "CrosshairColor": "ff3030"}
 ARROWS = {d: f"Keyboard/{d}Arrow" for d in ("Up", "Down", "Left", "Right")}
 SETTINGS = {
     "Main": {"SettingsVersion": 3, "SetupWizardIncomplete": "false", "ConfirmPowerOff": "false", "SaveStateOnExit": "false",
-             "PauseOnFocusLoss": "true", "DoubleClickTogglesFullscreen": "false"},      # due colpi rapidi sono un doppio clic
+             "PauseOnFocusLoss": "true", "DoubleClickTogglesFullscreen": "false"},      # two quick shots are a double click
     "AutoUpdater": {"CheckAtStartup": "false"},
     "GPU": {"ResolutionScale": 4},
     "Display": {"AspectRatio": "4:3"},
@@ -24,8 +24,8 @@ SETTINGS = {
 
 
 def pads(name):
-    """Impostazioni delle porte 1 e 2: V = ricarica o pedale, C = Start, Z e X = i due pulsanti della pistola.
-    La GunCon non ha Start: molti giochi usano A e B insieme, altri un controller nella porta 2. C fa entrambe le cose."""
+    """Settings of ports 1 and 2: V = reload or pedal, C = Start, Z and X = the two gun buttons.
+    The GunCon has no Start: many games use A and B together, others a controller in port 2. C does both."""
     n = _plain(name)
     if any(g in n for g in NO_GUN):
         return {"Pad1": {"Type": "DigitalController", "Cross": "Keyboard/V", "Circle": "Keyboard/X", "Start": "Keyboard/C", **ARROWS}}
@@ -44,15 +44,15 @@ def _plain(name):
 
 
 def action_key(name, fx):
-    """Tasto del pulsante destro. Nei giochi in cui si cammina lo decide la mira (fx: 0 = sinistra, 1 = destra, None = non vista):
-    ai lati gira da quella parte, altrimenti avanza."""
+    """Key for the right button. In games where you walk the aim decides it (fx: 0 = left, 1 = right, None = not seen):
+    at the sides it turns that way, otherwise it moves forward."""
     if fx is None or not any(g in _plain(name) for g in WALK):
         return ACTION_VK
     return LEFT_VK if fx < SIDE else RIGHT_VK if fx > 1 - SIDE else ACTION_VK
 
 
 def help_lines(name):
-    """Comandi da mostrare accanto all'immagine: solo con la GunCon, che ha A e B invece di Start."""
+    """Controls to show next to the picture: only with the GunCon, which has A and B instead of Start."""
     if pads(name)["Pad1"]["Type"] != "GunCon":
         return ()
     n = _plain(name)
@@ -66,12 +66,12 @@ def help_lines(name):
 
 
 def _lines(values):
-    """Righe "voce = valore"; con più valori la voce si ripete, e DuckStation li accetta tutti."""
+    """Lines "key = value"; with several values the key is repeated, and DuckStation accepts them all."""
     return "".join(f"{k} = {x}\n" for k, v in values.items() for x in (v if isinstance(v, list) else [v]))
 
 
 def find_bios(exe):
-    """Cartella con i BIOS della PlayStation (scph*.bin): accanto a DuckStation o in una cartella BIOS lì o un livello sopra."""
+    """Folder with the PlayStation BIOS files (scph*.bin): next to DuckStation or in a BIOS folder there or one level up."""
     for base in (exe.parent, exe.parent.parent):
         for sub in ("bios", "bios/psx", ""):
             if any((base / sub).glob("scph*.bin")):

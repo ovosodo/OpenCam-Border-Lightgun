@@ -1,7 +1,7 @@
-"""Pipeline di mira per fotogramma, condivisa da main.py (test) e dall'applicazione:
-bordo (fascia attorno al bordo previsto, interno della cornice ignorato, conferma del solo
-contorno esterno) -> omografia -> punto mirato; sensor bar (calibrazione dal bordo, mira da 2
-punti quando il bordo manca); conferma dei salti grandi."""
+"""Per-frame aiming pipeline, shared by main.py (test tool) and the application:
+border (band around the expected border, inside of the frame ignored, confirmation of the outer
+contour alone) -> homography -> aim point; sensor bar (calibration from the border, aiming from 2
+points when the border is missing); confirmation of large jumps."""
 import cv2
 import numpy as np
 
@@ -12,8 +12,8 @@ from detectors.corner_colors import CornerColorClassifier, apply_corner_colors
 from detectors.sensor_bar import PairTracker, SensorBar
 
 
-SHAPE_CONFIRM_S = 1.0                       # senza sensor bar: il solo contorno vale se resta a forma di schermo per questo tempo
-SHAPE_GAP_S = 0.2                           # un fotogramma disturbato non fa ripartire il conteggio
+SHAPE_CONFIRM_S = 1.0                       # without sensor bar: the outer contour alone counts if it keeps a screen shape this long
+SHAPE_GAP_S = 0.2                           # one disturbed frame does not restart the count
 
 
 class AimPipeline:
@@ -30,7 +30,7 @@ class AimPipeline:
         self.sbar = SensorBar(sbc.get("threshold", "auto"))
         if sbc.get("calib"):
             self.sbar.calib = np.array(sbc["calib"], np.float32)
-            self.sbar.calib_samples = 10            # calibrazione salvata: affidabile, non la cambia il primo riflesso
+            self.sbar.calib_samples = 10            # saved calibration: reliable, the first reflection does not change it
         self.pair_tracker = PairTracker()
         self.sensor_only = False
         self.last_ring_outer, self.last_ring_t = None, -10.0
@@ -38,13 +38,13 @@ class AimPipeline:
         self.last_s2c, self.last_s2c_t = None, -10.0
         self.last_aim, self.jump_pending = None, None
         self.pair = None
-        self.shape_since, self.shape_last = 0.0, -10.0   # da quando, e ultima volta, il contorno ha la forma dello schermo
-        self.monitor_ok = False                     # schermo riconosciuto con certezza (non una finestra chiara)
+        self.shape_since, self.shape_last = 0.0, -10.0   # since when, and last time, the contour has the screen shape
+        self.monitor_ok = False                     # screen recognised for sure (not a bright window)
 
-    # ---------- bordo
+    # ---------- border
     def _band_gate(self, shape, Hs2c):
-        """Fascia attorno al bordo previsto: l'interno della cornice (oltre 8% del lato corto dal
-        bordo interno) viene ignorato; verso l'esterno 25% della larghezza per i movimenti rapidi."""
+        """Band around the expected border: the inside of the frame (beyond 8% of the short side from the
+        inner edge) is ignored; outwards 25% of the width for fast movements."""
         Wm, Hm = self.mon["w"], self.mon["h"]
         b = self.cfg["border"]
         m, t = b["margin"], b["thickness"]
@@ -67,9 +67,9 @@ class AimPipeline:
                                                                t - self.last_s2c_t < 0.5) else None
         det = self.det.detect(frame, gate) if gate is not None else self.det.detect(frame)
         if gate is not None and not det.ok:
-            det = self.det.detect(frame)                       # bordo fuori fascia: ricerca completa
+            det = self.det.detect(frame)                       # border outside the band: full search
         if det.ok and det.inner is None:
-            # solo contorno esterno: valido se coincide con un bordo recente, o se stabile 10 fotogrammi
+            # outer contour only: valid if it matches a recent border, or if stable for 10 frames
             diag_len = float(np.linalg.norm(det.outer[2] - det.outer[0]))
             recent = (self.last_ring_outer is not None and t - self.last_ring_t <= 1.0 and
                       float(np.max(np.linalg.norm(det.outer - self.last_ring_outer, axis=1))) <= 0.2 * diag_len)
@@ -82,14 +82,14 @@ class AimPipeline:
                 self.oo_cand = det.outer.copy()
                 if self.oo_streak < 10:
                     det.ok = False
-                    det.reason = f"solo contorno esterno in conferma ({self.oo_streak}/10)"
+                    det.reason = f"outer contour only, confirming ({self.oo_streak}/10)"
         if det.ok:
             self.last_ring_outer, self.last_ring_t = det.outer.copy(), t
         return apply_corner_colors(frame, det, self.mon["w"], self.mon["h"], self.cfg, self.colors, self.det.last_hsv)
 
-    # ---------- tutto
+    # ---------- everything
     def process(self, frame, t):
-        """Restituisce (det, st): rilevamento del bordo e stato di mira (st.source = bordo / sensor bar)."""
+        """Returns (det, st): border detection and aim state (st.source = border / sensor bar)."""
         Wm, Hm = self.mon["w"], self.mon["h"]
         det = self.detect_border(frame, t)
         st = self.tracker.update(det, frame.shape, t)
@@ -113,9 +113,9 @@ class AimPipeline:
                 if a is not None and -0.5 * Wm < a[0] < 1.5 * Wm and -0.5 * Hm < a[1] < 1.5 * Hm:
                     st.ok, st.aim, st.aim_raw, st.source, st.confidence = True, a, a, "sensor bar", 0.5
                     st.on_screen = bool(0 <= a[0] < Wm and 0 <= a[1] < Hm)
-        # certezza: anello completo, oppure contorno con i LED al posto giusto (o la sola sensor bar, se scelta)
+        # certainty: full ring, or outer contour with the LEDs in the right place (or the sensor bar alone, if chosen)
         self.monitor_ok = st.ok and (
-            st.source == "sensor bar" and self.sensor_only or st.source == "bordo" and
+            st.source == "sensor bar" and self.sensor_only or st.source == "border" and
             (det.inner is not None or (self.pair is not None and self.sbar.matches(self.pair, st.H_cam2screen, Wm))))
         if not self.cfg.get("sensor_bar", {}).get("enabled"):
             shape = st.ok and looks_like_screen(st.H_screen2cam, frame.shape[1], frame.shape[0])
@@ -124,7 +124,7 @@ class AimPipeline:
                     self.shape_since = t
                 self.shape_last = t
             self.monitor_ok = self.monitor_ok or (shape and t - self.shape_since >= SHAPE_CONFIRM_S)
-        # salto > 1/4 di schermo in un fotogramma: applicato solo se il successivo lo conferma
+        # jump > 1/4 of the screen in one frame: applied only if the next frame confirms it
         if st.ok and self.last_aim is not None and float(np.hypot(*(st.aim - self.last_aim))) > 0.25 * Wm:
             if self.jump_pending is None or float(np.hypot(*(st.aim - self.jump_pending))) > 0.1 * Wm:
                 self.jump_pending = st.aim.copy()
@@ -138,7 +138,7 @@ class AimPipeline:
         return det, st
 
     def score_frame(self, frame, t):
-        """Punteggio per la ricerca esposizione: 0 nessun bordo, 1 contorno, 2 anello completo (+colori)."""
+        """Score for the exposure search: 0 no border, 1 contour, 2 full ring (+colours)."""
         d = self.det.detect(frame)
         d = apply_corner_colors(frame, d, self.mon["w"], self.mon["h"], self.cfg, self.colors, self.det.last_hsv)
         return (1.0 + (d.inner is not None) + d.color_matches / 4.0) if d.ok else 0.0

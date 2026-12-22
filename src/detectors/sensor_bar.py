@@ -1,13 +1,13 @@
-"""Sensor bar Wii (2 gruppi di LED infrarossi sopra il monitor).
-- Rilevamento: piccole macchie molto luminose; i 3 LED di ogni estremità vengono uniti
-  (dilatazione) in un'unica macchia; si sceglie la coppia più plausibile (quasi orizzontale,
-  dimensioni simili).
-- Calibrazione automatica: quando il bordo è tracciato (omografia nota) le due macchie vengono
-  riportate in coordinate schermo (stanno sopra lo schermo: y negativa) e mediate nel tempo.
-- Puntamento "stile Wiimote": senza bordo, dai 2 punti si ricava una similitudine
-  (traslazione, rotazione, scala) camera -> schermo. Non corregge la prospettiva: l'errore
-  cresce mirando lontano dal centro o di sbieco, come sul Wii.
-Le webcam normali filtrano l'infrarosso: i LED possono risultare deboli o invisibili."""
+"""Wii sensor bar (2 groups of infrared LEDs above the monitor).
+- Detection: small very bright spots; the 3 LEDs at each end are merged
+  (dilation) into a single spot; the most plausible pair is chosen (almost horizontal,
+  similar size).
+- Automatic calibration: when the border is tracked (homography known) the two spots are
+  mapped to screen coordinates (they are above the screen: negative y) and averaged over time.
+- "Wiimote-style" pointing: without the border, a similarity transform (translation, rotation,
+  scale) camera -> screen is derived from the 2 points. It does not correct perspective: the error
+  grows when aiming far from the centre or at an angle, as on the Wii.
+Normal webcams filter infrared: the LEDs may look faint or invisible."""
 import cv2
 import numpy as np
 
@@ -16,14 +16,14 @@ class SensorBar:
     def __init__(self, threshold="auto", merge_px=35, min_area=2, max_area=600, calib_alpha=0.1):
         self.threshold, self.merge_px = threshold, merge_px
         self.min_area, self.max_area, self.calib_alpha = min_area, max_area, calib_alpha
-        self.calib = None            # np.array([[xL, yL], [xR, yR]]) in pixel schermo
+        self.calib = None            # np.array([[xL, yL], [xR, yR]]) in screen pixels
         self.calib_samples = 0
-        self.moved, self.moved_n = None, 0   # nuova posizione possibile e campioni che la confermano
-        self.last = None             # dict di diagnostica dell'ultimo fotogramma
+        self.moved, self.moved_n = None, 0   # possible new position and samples confirming it
+        self.last = None             # diagnostic dict of the last frame
 
-    # ---------- rilevamento
+    # ---------- detection
     def _blobs(self, gray, exclude_poly=None):
-        if exclude_poly is not None:              # lo schermo non conta né per la soglia né per i LED
+        if exclude_poly is not None:              # the screen counts neither for the threshold nor for the LEDs
             gray = gray.copy()
             cv2.fillConvexPoly(gray, np.round(exclude_poly).astype(np.int32), 0)
         else:
@@ -35,7 +35,7 @@ class SensorBar:
         else:
             thr = int(self.threshold)
         _, mask = cv2.threshold(gray, thr, 255, cv2.THRESH_BINARY)
-        if exclude_poly is not None:                      # niente schermo/bordo
+        if exclude_poly is not None:                      # no screen/border
             cv2.fillConvexPoly(mask, np.round(exclude_poly).astype(np.int32), 0)
         k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (self.merge_px, self.merge_px))
         merged = cv2.dilate(mask, k)
@@ -44,7 +44,7 @@ class SensorBar:
         max_box = (self.max_area + self.merge_px * 40) * 4
         for i in range(1, min(n, 200)):
             x, y, w, h, a = stats[i]
-            if w * h > max_box:               # zona troppo grande: non è un gruppo di LED
+            if w * h > max_box:               # area too large: not a group of LEDs
                 continue
             sel = (labels[y:y + h, x:x + w] == i) & (mask[y:y + h, x:x + w] > 0)
             area = int(sel.sum())
@@ -57,8 +57,8 @@ class SensorBar:
         return out, thr
 
     def _hide_bright_areas(self, gray):
-        """Schermo non ancora riconosciuto: annerisce le grandi zone luminose (schermo, finestre, lampade), che altrimenti
-        si fondono con i LED, vicinissimi al bordo del monitor."""
+        """Screen not recognised yet: blackens large bright areas (screen, windows, lamps), which would otherwise
+        merge with the LEDs, very close to the monitor edge."""
         _, mask = cv2.threshold(gray, max(100, int(0.6 * float(gray.max()))), 255, cv2.THRESH_BINARY)
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         hulls = [h for h in (cv2.convexHull(c) for c in contours if len(c) > 2) if cv2.contourArea(h) > 2 * self.max_area]
@@ -91,17 +91,17 @@ class SensorBar:
         self.last = {"blobs": len(blobs), "thr": thr, "pair": None}
         if best is None:
             return None
-        pair = sorted([best[0]["pt"], best[1]["pt"]], key=lambda p: p[0])   # sinistra, destra
+        pair = sorted([best[0]["pt"], best[1]["pt"]], key=lambda p: p[0])   # left, right
         self.last["pair"] = np.array(pair, np.float32)
         return self.last["pair"]
 
-    # ---------- calibrazione e puntamento
+    # ---------- calibration and pointing
     @staticmethod
     def to_screen(pair_cam, H_cam2screen):
         return cv2.perspectiveTransform(pair_cam.reshape(-1, 1, 2), H_cam2screen).reshape(-1, 2)
 
     def matches(self, pair_cam, H_cam2screen, screen_w, tol=60):
-        """True se i LED cadono dove devono stare rispetto allo schermo trovato: conferma che è davvero il monitor."""
+        """True if the LEDs fall where they should relative to the screen found: confirms it really is the monitor."""
         s = self.to_screen(pair_cam, H_cam2screen)
         if self.calib is None:
             return bool((s[:, 1] < 0).all() and (s[:, 0] > 0).all() and (s[:, 0] < screen_w).all())
@@ -109,25 +109,25 @@ class SensorBar:
 
     def calibrate(self, pair_cam, H_cam2screen):
         s = self.to_screen(pair_cam, H_cam2screen)
-        if not (s[:, 1] < 0).all():          # la barra deve stare sopra lo schermo
+        if not (s[:, 1] < 0).all():          # the bar must be above the screen
             return False
         if self.calib is not None and self.calib_samples >= 10 and \
                 np.max(np.linalg.norm(s - self.calib, axis=1)) > 20:
-            self.calib_rejected = getattr(self, "calib_rejected", 0) + 1     # campione anomalo (riflesso, luce)
+            self.calib_rejected = getattr(self, "calib_rejected", 0) + 1     # outlier sample (reflection, light)
             if self.moved is not None and np.max(np.linalg.norm(s - self.moved, axis=1)) <= 20:
                 self.moved_n += 1
             else:
                 self.moved, self.moved_n = s, 1
             if self.moved_n < 45:
                 return False
-            self.calib = None                # anomalo ma sempre uguale (~1,5 s): la barra è stata spostata davvero
+            self.calib = None                # outlier but always the same (~1.5 s): the bar was really moved
         self.moved, self.moved_n = None, 0
         self.calib = s if self.calib is None else (1 - self.calib_alpha) * self.calib + self.calib_alpha * s
         self.calib_samples += 1
         return True
 
     def aim(self, pair_cam, cam_pt):
-        """Similitudine camera->schermo dai 2 punti (numeri complessi)."""
+        """Camera->screen similarity from the 2 points (complex numbers)."""
         if self.calib is None:
             return None
         pL, pR = complex(*pair_cam[0]), complex(*pair_cam[1])
@@ -140,10 +140,10 @@ class SensorBar:
 
 
 class PairTracker:
-    """Accetta la coppia IR solo se coerente nel tempo: dopo una perdita servono `acquire`
-    fotogrammi consecutivi coerenti; poi ogni nuova coppia deve essere vicina alla precedente
-    (spostamento < `move_frac` della distanza tra i LED, distanza tra i LED che cambia < 30%).
-    Evita che lampade, cornici o contenuto dello schermo vengano presi per la sensor bar."""
+    """Accepts the IR pair only if consistent over time: after a loss `acquire` consecutive
+    consistent frames are needed; then every new pair must be close to the previous one
+    (movement < `move_frac` of the LED distance, LED distance changing < 30%).
+    Prevents lamps, bezels or screen content from being taken for the sensor bar."""
     def __init__(self, acquire=5, move_frac=0.35, timeout=0.3):
         self.acquire, self.move_frac, self.timeout = acquire, move_frac, timeout
         self.last, self.last_t, self.streak = None, -1.0, 0
@@ -158,7 +158,7 @@ class PairTracker:
         return float(np.max(np.linalg.norm(b - a, axis=1))) < self.move_frac * sa
 
     def update(self, pair, t):
-        """Restituisce la coppia se affidabile, altrimenti None."""
+        """Returns the pair if reliable, otherwise None."""
         if self.last is not None and t - self.last_t > self.timeout:
             self.reset()
         if pair is None:
@@ -166,8 +166,8 @@ class PairTracker:
         if self.last is not None and not self._coherent(self.last, pair):
             self.bad = getattr(self, "bad", 0) + 1
             if self.bad < 3:
-                return None               # riflesso o luce isolata: ignorato, si tiene la coppia buona
-            self.reset()                  # 3 di fila: la barra si è davvero spostata, si riaggancia
+                return None               # reflection or isolated light: ignored, the good pair is kept
+            self.reset()                  # 3 in a row: the bar really moved, lock again
         self.bad = 0
         self.streak += 1
         self.last, self.last_t = pair, t

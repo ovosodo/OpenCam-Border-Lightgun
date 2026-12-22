@@ -1,4 +1,4 @@
-"""Tooltip per i widget Tk: compare dopo mezzo secondo con il mouse sopra l'elemento."""
+"""Tooltips for Tk widgets: shown after half a second with the mouse over the element."""
 import tkinter as tk
 
 from ui.theme import TEXT, TIP
@@ -24,13 +24,13 @@ class ToolTip:
     def _show(self):
         w = self.widget
         x, y = w.winfo_rootx() + 12, w.winfo_rooty() + w.winfo_height() + 4
-        if w.winfo_height() > 120:                # elementi grandi (elenchi, anteprima): vicino al puntatore
+        if w.winfo_height() > 120:                # large elements (lists, preview): near the pointer
             x, y = w.winfo_pointerx() + 14, w.winfo_pointery() + 20
         self.tip = tw = tk.Toplevel(self.widget)
         tw.wm_overrideredirect(True)
         tk.Label(tw, text=self.text, justify="left", background=TIP, foreground=TEXT, relief="solid", borderwidth=1,
                  wraplength=360, padx=6, pady=3).pack()
-        tw.update_idletasks()                     # resta sempre dentro lo schermo
+        tw.update_idletasks()                     # always stays inside the screen
         x = max(0, min(x, tw.winfo_screenwidth() - tw.winfo_reqwidth() - 4))
         y = max(0, min(y, tw.winfo_screenheight() - tw.winfo_reqheight() - 4))
         tw.wm_geometry(f"+{x}+{y}")

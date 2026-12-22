@@ -1,11 +1,11 @@
-"""Copia nostra di un emulatore che tiene le impostazioni accanto al suo exe: così quello dell'utente non viene toccato."""
+"""Our copy of an emulator that keeps its settings next to its exe: so the user's own one is not touched."""
 import shutil
 
 from core.config import ROOT
 
 
 def own_copy(exe, folder, name):
-    """Copia exe in ROOT/emulators/<folder>/<name> la prima volta e quando l'originale cambia. Restituisce la copia."""
+    """Copies exe to ROOT/emulators/<folder>/<name> the first time and when the original changes. Returns the copy."""
     copy = ROOT / "emulators" / folder / name
     copy.parent.mkdir(parents=True, exist_ok=True)
     if not _same(exe, copy):
@@ -14,8 +14,8 @@ def own_copy(exe, folder, name):
 
 
 def own_folder(exe, folder, subfolders):
-    """Come own_copy, ma con le librerie accanto all'exe e le sottocartelle indicate. L'exe si copia per ultimo: se la copia
-    si interrompe, la volta dopo ricomincia."""
+    """Like own_copy, but with the libraries next to the exe and the given subfolders. The exe is copied last: if the copy
+    is interrupted, it starts again the next time."""
     copy = ROOT / "emulators" / folder / exe.name
     copy.parent.mkdir(parents=True, exist_ok=True)
     if not _same(exe, copy):

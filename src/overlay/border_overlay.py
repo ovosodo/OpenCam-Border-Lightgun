@@ -1,15 +1,15 @@
-"""Border Overlay Engine (Fase 1, prima versione): finestra Tk a tutto monitor, sempre in primo
-piano, centro trasparente, click-through (WS_EX_TRANSPARENT), senza focus (WS_EX_NOACTIVATE),
-fuori dalla barra applicazioni e da Alt+Tab (WS_EX_TOOLWINDOW). Disegna solo il bordo bianco e,
-se richiesto, un piccolo mirino rosso. Stessa interfaccia di TargetWindow.
-Funziona sopra finestre e giochi in finestra/borderless; il fullscreen esclusivo può coprirla."""
+"""Border Overlay Engine: full-monitor Tk window, always on top,
+transparent centre, click-through (WS_EX_TRANSPARENT), no focus (WS_EX_NOACTIVATE),
+out of the taskbar and Alt+Tab (WS_EX_TOOLWINDOW). Draws only the white border and,
+if requested, a small red crosshair. Same interface as TargetWindow.
+Works over windows and windowed/borderless games; exclusive full screen can cover it."""
 import ctypes
 import os
 import tkinter as tk
 
 from overlay.zorder import set_topmost
 
-KEY = "#010101"          # colore reso trasparente
+KEY = "#010101"          # colour made transparent
 NAME = "OpenCam Border Overlay"
 GWL_EXSTYLE = -20
 WS_EX = 0x00000008 | 0x00000020 | 0x00000080 | 0x00080000 | 0x08000000   # TOPMOST TRANSPARENT TOOLWINDOW LAYERED NOACTIVATE
@@ -17,14 +17,14 @@ WS_EX = 0x00000008 | 0x00000020 | 0x00000080 | 0x00080000 | 0x08000000   # TOPMO
 
 class BorderOverlay:
     def __init__(self, monitor, crosshair=True, draw_border=True):
-        self.draw_border = draw_border      # False con ReShade: il bordo e' gia' nel gioco
+        self.draw_border = draw_border      # False with ReShade: the border is already in the game
         self.mon, self.w, self.h = monitor, monitor["w"], monitor["h"]
         self.crosshair = crosshair
         self.topmost = True
         self._last, self._help = None, ()
 
     def open(self, parent=None):
-        """parent: finestra Tk gia' esistente (applicazione); senza, crea la propria (main.py)."""
+        """parent: existing Tk window (application); without it, it creates its own (main.py)."""
         r = self.root = tk.Toplevel(parent) if parent is not None else tk.Tk()
         r.title(NAME)
         r.overrideredirect(True)
@@ -50,13 +50,13 @@ class BorderOverlay:
         return set_topmost(NAME, self.topmost)
 
     def take_focus(self):
-        return False            # l'overlay non deve mai prendere il focus al gioco
+        return False            # the overlay must never take the focus from the game
 
     def pump(self):
         self.root.update()
 
     def draw_sides(self, cfg):
-        """Disegna i quattro lati del bordo, solo se sono cambiati."""
+        """Draws the four sides of the border, only if they changed."""
         b = cfg["border"]
         m, t = int(b["margin"]), int(b["thickness"])
         W, H = self.w, self.h
@@ -70,15 +70,15 @@ class BorderOverlay:
                 self.cv.coords(item, *r)
 
     def draw_help(self, lines, margin=24):
-        """Comandi del gioco in alto a sinistra, nella fascia nera accanto all'immagine 4:3. lines: ((pulsante, azione), ...).
-        Grigio scuro e staccato dal bordo: la webcam non deve confonderlo con la cornice bianca."""
+        """Game controls at the top left, in the black bar next to the 4:3 picture. lines: ((button, action), ...).
+        Dark grey and away from the border: the webcam must not mistake them for the white border."""
         if lines == self._help:
             return
         self._help = lines
         self.cv.delete("help")
         x = y = (self._last[1] + self._last[2] if self._last else 30) + margin
         width = int((self.w - self.h * 4 / 3) / 2) - x - 6
-        if width < 100:                                   # monitor 4:3: non c'è spazio libero
+        if width < 100:                                   # 4:3 monitor: no free space
             return
         for title, text in lines:
             for value, font, color, gap in ((title, ("Segoe UI", -15, "bold"), "#9a9a9a", 0), (text, ("Segoe UI", -15), "#7c7c7c", 12)):

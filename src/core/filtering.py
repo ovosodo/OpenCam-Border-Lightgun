@@ -1,5 +1,5 @@
-"""One Euro Filter (Casiez, Roussel, Vogel - CHI 2012), reimplementato dal paper.
-Riduce il jitter da fermi senza aggiungere ritardo nei movimenti rapidi."""
+"""One Euro Filter (Casiez, Roussel, Vogel - CHI 2012), reimplemented from the paper.
+Reduces jitter when still without adding delay to fast movements."""
 import math
 
 
@@ -39,7 +39,7 @@ class OneEuroFilter:
 
 
 class PointFilter:
-    """One Euro indipendente su X e Y."""
+    """Independent One Euro on X and Y."""
     def __init__(self, **kw):
         self.fx, self.fy = OneEuroFilter(**kw), OneEuroFilter(**kw)
 

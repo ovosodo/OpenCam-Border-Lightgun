@@ -1,21 +1,21 @@
-"""Pulsanti di un mouse montato nella pistola. Il sinistro spara da sé (è un vero clic di Windows). Nei giochi destro e centrale
-diventano i tasti di app/game_keys.py: destro = ricarica / azione; centrale breve = moneta e Start; centrale lungo = esci.
-Vale per qualunque mouse collegato, ma solo con un gioco in primo piano: altrove i pulsanti restano quelli normali."""
+"""Buttons of a mouse mounted in the gun. The left one shoots by itself (it is a real Windows click). In games right and middle
+become the keys of app/game_keys.py: right = reload / action; short middle = coin and Start; long middle = quit.
+It works with any connected mouse, but only with a game in the foreground: elsewhere the buttons stay the normal ones."""
 from app.game_keys import ACTION_VK, COIN_VK, EXIT_VK, START_VK
 
-LONG_S = 1.5                          # centrale tenuto così a lungo = esci dal gioco
-PRESS_S = 0.20                        # durata dei tasti mandati al gioco
-CREDIT_S = 0.6                        # dalla moneta allo Start: il gioco deve prima contare il credito
+LONG_S = 1.5                          # middle held this long = quit the game
+PRESS_S = 0.20                        # duration of the keys sent to the game
+CREDIT_S = 0.6                        # from coin to Start: the game must count the credit first
 
 
 class GunButtons:
-    """Dallo stato dei pulsanti ai tasti da tenere premuti."""
+    """From the button state to the keys to hold down."""
 
     def __init__(self):
-        self.since, self.done, self.queue = None, False, []          # queue: (tasto, inizio, fine)
+        self.since, self.done, self.queue = None, False, []          # queue: (key, start, end)
 
     def step(self, now, right, middle, coin):
-        """Insieme dei tasti da tenere premuti adesso. coin: il gioco vuole la moneta prima dello Start (MAME)."""
+        """Set of keys to hold down now. coin: the game wants a coin before Start (MAME)."""
         if middle:
             if self.since is None:
                 self.since, self.done = now, False

@@ -1,5 +1,5 @@
-"""Scelta della cartella di MAME (al primo avvio o dal pulsante "Cartella"):
-cerca mame.exe e la sottocartella roms, salva il percorso in config/local.json."""
+"""Choice of the MAME folder (at the first start or from the "Folder" button):
+looks for mame.exe and the roms subfolder, saves the path in config/local.json."""
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
@@ -8,7 +8,7 @@ from core.config import save_local_keys
 
 
 def find_roms_dir(mame_dir):
-    """Sottocartella roms (maiuscole/minuscole indifferenti)."""
+    """roms subfolder (case-insensitive)."""
     for p in Path(mame_dir).iterdir():
         if p.is_dir() and p.name.lower() == "roms":
             return p
@@ -21,10 +21,10 @@ def mame_ok(cfg):
 
 
 def choose_emulator_folder(parent, cfg, key):
-    """Chiede la cartella di un altro emulatore (programma + sottocartella ROMS). True se impostata."""
+    """Asks for the folder of another emulator (program + ROMS subfolder). True if set."""
     info = emulators.SYSTEMS[key]
     while True:
-        d = filedialog.askdirectory(parent=parent, title=f"Seleziona la cartella {info['label']} (dove si trova {info['exe']})")
+        d = filedialog.askdirectory(parent=parent, title=f"Select the {info['label']} folder (where {info['exe']} is)")
         if not d:
             return False
         exe = emulators.find_exe(d, key)
@@ -32,27 +32,27 @@ def choose_emulator_folder(parent, cfg, key):
             cfg.setdefault("emulators", {}).setdefault(key, {})["exe"] = str(exe)
             save_local_keys({"emulators": {key: {"exe": str(exe)}}})
             return True
-        missing = info["exe"] if exe is None else "la sottocartella roms"
-        if not messagebox.askretrycancel("OpenCam Lightgun", f"In {d} non c'e' {missing}.\nScegliere un'altra cartella?",
+        missing = info["exe"] if exe is None else "the roms subfolder"
+        if not messagebox.askretrycancel("OpenCam Lightgun", f"{missing} not found in {d}.\nChoose another folder?",
                                          parent=parent):
             return False
 
 
 def choose_mame_folder(parent, cfg):
-    """Chiede la cartella di MAME. Restituisce True se impostata correttamente."""
+    """Asks for the MAME folder. Returns True if set correctly."""
     while True:
-        d = filedialog.askdirectory(parent=parent, title="Seleziona la cartella di MAME (dove si trova mame.exe)")
+        d = filedialog.askdirectory(parent=parent, title="Select the MAME folder (where mame.exe is)")
         if not d:
             return False
         exe = Path(d) / "mame.exe"
         if not exe.is_file():
-            if not messagebox.askretrycancel("OpenCam Lightgun", f"In {d} non c'e' mame.exe.\nScegliere un'altra cartella?",
+            if not messagebox.askretrycancel("OpenCam Lightgun", f"mame.exe not found in {d}.\nChoose another folder?",
                                              parent=parent):
                 return False
             continue
         if find_roms_dir(d) is None:
-            messagebox.showwarning("OpenCam Lightgun", f"Trovato mame.exe, ma in {d} non c'e' la sottocartella roms:\n"
-                                   "l'elenco dei giochi sara' vuoto.", parent=parent)
+            messagebox.showwarning("OpenCam Lightgun", f"mame.exe found, but {d} has no roms subfolder:\n"
+                                   "the game list will be empty.", parent=parent)
         cfg["mame"]["exe"] = str(exe)
         save_local_keys({"mame": {"exe": str(exe)}})
         return True

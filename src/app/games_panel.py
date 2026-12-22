@@ -1,4 +1,4 @@
-"""Pannello dei giochi: tiene elenco, filtro, ricerca e selezione, e li mostra come lista o griglia."""
+"""Games panel: keeps list, filter, search and selection, and shows them as a list or grid."""
 import time
 from tkinter import ttk
 
@@ -10,8 +10,8 @@ from ui.theme import DIM, FIELD
 from ui.scroll_pad import ScrollPad
 from ui.toolbar import Toolbar
 
-BOUNCE_S = 0.08                                           # sotto questo tempo due colpi sono un rimbalzo del grilletto
-FAV_PAUSE_S = 0.4                                        # dopo un cambio l'elenco si riordina: ignora i colpi ripetuti
+BOUNCE_S = 0.08                                           # below this time two shots are a trigger bounce
+FAV_PAUSE_S = 0.4                                        # after a change the list reorders: ignore repeated shots
 
 
 class GamesPanel(ttk.Frame):
@@ -20,13 +20,13 @@ class GamesPanel(ttk.Frame):
         self.games, self.query, self.rom, self.filter = [], "", None, "visible"
         self.lists, self.on_launch = GameLists(), on_launch
         self.fav_at = 0.0
-        self.armed, self.armed_at = None, 0.0             # gioco colpito una volta: il secondo colpo lo avvia
+        self.armed, self.armed_at = None, 0.0             # game hit once: the second shot starts it
         self.bar = Toolbar(self)
         self.filters = {key: self.bar.button(icon, text, tip, lambda k=key: self.set_filter(k))
                         for key, icon, text, tip, _empty in FILTERS}
-        self.system, self.systems = None, {}              # sistema mostrato (None = tutti) e i suoi pulsanti
-        self.b_hide = self.bar.button("hide", "Nascondi", "Nasconde il gioco selezionato dall'elenco (il file non viene "
-                                      "toccato). Lo ritrovi in 'Nascosti', dove questo pulsante lo fa riapparire.",
+        self.system, self.systems = None, {}              # system shown (None = all) and its buttons
+        self.b_hide = self.bar.button("hide", "Hide", "Hides the selected game from the list (the file is not "
+                                      "touched). You find it in 'Hidden', where this button brings it back.",
                                       self._toggle_hidden, side="right")
         self.bar.grid(row=0, column=0, columnspan=2, sticky="ew")
         calls = (self._on_shot, self._on_select, self._toggle_favorite, on_launch)
@@ -39,7 +39,7 @@ class GamesPanel(ttk.Frame):
         self._refresh()
 
     def show_message(self, text):
-        """Svuota il pannello e mostra un messaggio al posto dei giochi."""
+        """Empties the panel and shows a message instead of the games."""
         self.games = []
         self._refresh()
         self._message(text)
@@ -66,7 +66,7 @@ class GamesPanel(ttk.Frame):
             self._refresh()
 
     def _system_buttons(self):
-        """Un pulsante per sistema, solo se ce n'è più di uno."""
+        """One button per system, only if there is more than one."""
         found = [s for s in [emulators.MAME] + [v["label"] for v in emulators.SYSTEMS.values()]
                  if any(emulators.label(g[0]) == s for g in self.games)]
         if len(found) < 2:
@@ -75,8 +75,8 @@ class GamesPanel(ttk.Frame):
             self.bar.separator()
         for name in found:
             if name not in self.systems:
-                self.systems[name] = self.bar.button("system", name, f"Mostra solo i giochi {name}. Un altro colpo mostra di nuovo "
-                                                     "tutti i sistemi.", lambda n=name: self.set_system(n))
+                self.systems[name] = self.bar.button("system", name, f"Shows only the {name} games. Another shot shows all "
+                                                     "systems again.", lambda n=name: self.set_system(n))
         if self.system not in found:
             self.system = None
 
@@ -104,21 +104,21 @@ class GamesPanel(ttk.Frame):
         self.views["grid"].cover_changed(rom)
 
     def selected(self):
-        """Nome della ROM selezionata tra quelle visibili, oppure None."""
+        """Name of the selected ROM among the visible ones, or None."""
         return self.rom
 
     def title(self, rom):
         return next((g[1] for g in self.games if g[0] == rom), rom)
 
     def played(self, rom):
-        """Segna il gioco come appena giocato."""
+        """Marks the game as just played."""
         self.lists.mark_played(rom)
         if self.games:
             self._refresh()
 
-    # ---------- colpi sui giochi
+    # ---------- shots on the games
     def _on_shot(self, rom):
-        """Primo colpo: seleziona. Secondo colpo sullo stesso gioco, senza fretta: avvia."""
+        """First shot: selects. Second shot on the same game, without hurry: starts it."""
         now = time.monotonic()
         if rom == self.armed:
             if now - self.armed_at > BOUNCE_S:
@@ -135,7 +135,7 @@ class GamesPanel(ttk.Frame):
         self._update_bar()
 
     def _toggle_favorite(self, rom):
-        """Cambia il preferito senza spostare la selezione né il punto dell'elenco che si sta guardando."""
+        """Toggles the favourite without moving the selection or the part of the list being looked at."""
         now = time.monotonic()
         if now - self.fav_at < FAV_PAUSE_S:
             return
@@ -150,7 +150,7 @@ class GamesPanel(ttk.Frame):
             self._change(self.lists.toggle_hidden, self.rom)
 
     def _change(self, action, rom):
-        """Esegue l'azione; se il gioco selezionato sparisce dall'elenco seleziona il vicino."""
+        """Runs the action; if the selected game disappears from the list it selects the neighbour."""
         self.armed = None
         order = [g[0] for g in self.views[self.view].order]
         i = order.index(rom) if rom in order else 0
@@ -160,7 +160,7 @@ class GamesPanel(ttk.Frame):
             self.rom = next((r for r in order[i + 1:] + order[:i][::-1] if r in left), None)
         self._refresh()
 
-    # ---------- disegno
+    # ---------- drawing
     def _visible(self):
         words = self.query.split()
         return [g for g in self.lists.apply(self.filter, self._in_system())
@@ -174,7 +174,7 @@ class GamesPanel(ttk.Frame):
             button.set_on(name == self.system)
             button.set_badge(sum(emulators.label(g[0]) == name for g in self.games))
         hidden = self.rom in self.lists.hidden
-        self.b_hide.set_face("show" if hidden else "hide", "Mostra di nuovo" if hidden else "Nascondi")
+        self.b_hide.set_face("show" if hidden else "hide", "Show again" if hidden else "Hide")
         self.b_hide.set_enabled(self.rom is not None)
 
     def _refresh(self):
@@ -186,6 +186,6 @@ class GamesPanel(ttk.Frame):
         self._update_bar()
         if self.games and not shown:
             empty = next(f[4] for f in FILTERS if f[0] == self.filter)
-            self._message("nessun gioco corrisponde alla ricerca" if self.query else empty)
+            self._message("no game matches the search" if self.query else empty)
         else:
             self.message.grid_forget()
