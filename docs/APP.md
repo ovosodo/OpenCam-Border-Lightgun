@@ -1,6 +1,6 @@
 # Applicazione OpenCam Lightgun
 
-`OpenCamLightgun.py` (sorgenti: `avvia_app.bat`) / `OpenCamLightgun.exe` (creato con `crea_exe.bat` in `dist\OpenCamLightgun\`).
+`OpenCamLightgun.py` (sorgenti: `start_app.bat`) / `OpenCamLightgun.exe` (creato con `build_exe.bat` in `dist\OpenCamLightgun\`).
 
 - **Primo avvio**: chiede la cartella dove si trova `mame.exe`, cerca i giochi nella sua sottocartella `roms` e li
   elenca; la scelta viene ricordata (pulsante "Cartella" per cambiarla).
@@ -10,12 +10,12 @@
 - **Scansione**: l'elenco viene salvato in `config\games_cache.json` e all'apertura compare subito; MAME viene interrogato solo
   se nella cartella ROM ci sono file in più o in meno (e solo per quelli nuovi). Pulsante "Scansiona" = rilettura completa.
 - **Anteprime**: pulsante "Anteprime" = cerca e scarica quelle mancanti (schermata del titolo; se manca, gioco, locandina o
-  insegna) in `copertine\<nome rom>.png`; un altro clic ferma. Fonte: [Arcade Database](https://adb.arcadeitalia.net) di
+  insegna) in `covers\<nome rom>.png`; un altro clic ferma. Fonte: [Arcade Database](https://adb.arcadeitalia.net) di
   motoschifo. Si possono anche aggiungere o sostituire a mano (.png, .jpg, .jpeg, .webp; per sostituirne una va cancellata
   la vecchia). Senza immagine si vede il nome della ROM.
 - **Uso**: selezioni il gioco, doppio clic → MAME parte; la pistola comanda il mouse appena i tre
   semafori sono verdi.
-- **Cartella completa**: `crea_exe.bat` crea `Dist\OpenCamLightgun\` con exe, librerie, configurazione,
+- **Cartella completa**: `build_exe.bat` crea `Dist\OpenCamLightgun\` con exe, librerie, configurazione,
   calibrazione, ReShade e licenze; si può spostare ovunque. Rilanciandolo
   aggiorna il programma e conserva log, impostazioni, elenco e anteprime (l'app va chiusa prima).
 - **Una sola copia**: se l'app è già aperta (anche nella tray), riaprirla mostra la finestra esistente.
@@ -47,15 +47,15 @@
   e la sottocartella `ROMS`. I giochi stanno nello stesso elenco (id `snes/<nome file>`); i pulsanti MAME e SNES mostrano un solo sistema.
   Partono a schermo intero, 4:3, con il mirino sempre visibile; Esc chiude il gioco e torna alla finestra. V = secondo pulsante della
   pistola (Cursor) o ricarica (Lethal Enforcers), C = Start / Pausa. La cornice la disegna l'app nel nero attorno all'immagine.
-  Le impostazioni stanno in `emulatori/snes9x.conf`, rifatto a ogni avvio da quello dell'utente, che non viene mai modificato. Con la scala
-  intera Snes9x sbaglia la mira in verticale: la corregge `_snes_aim`. Anteprime in `copertine/snes/` da libretro-thumbnails (GitHub).
-- **Giochi NES** (`app/nes_mesen.py`): Mesen (CE) 2.2.1, copia e impostazioni nostre in `emulatori/mesen` (quello dell'utente non cambia).
+  Le impostazioni stanno in `emulators/snes9x.conf`, rifatto a ogni avvio da quello dell'utente, che non viene mai modificato. Con la scala
+  intera Snes9x sbaglia la mira in verticale: la corregge `_snes_aim`. Anteprime in `covers/snes/` da libretro-thumbnails (GitHub).
+- **Giochi NES** (`app/nes_mesen.py`): Mesen (CE) 2.2.1, copia e impostazioni nostre in `emulators/mesen` (quello dell'utente non cambia).
   Zapper su mouse, immagine 4:3 intera (960 righe su 1080), C = Start, V = A + B + Select, X = Select. Mira senza correzioni, fermata a 50 pixel
   dall'alto per non aprire il menu di Mesen.
-- **Giochi Dreamcast** (`app/dc_flycast.py`): Flycast 2.7, copia, impostazioni e salvataggi nostri in `emulatori/flycast`. Pistola nella porta 1 con
+- **Giochi Dreamcast** (`app/dc_flycast.py`): Flycast 2.7, copia, impostazioni e salvataggi nostri in `emulators/flycast`. Pistola nella porta 1 con
   VMU, 4:3 a tutta altezza, mirino rosso, C = Start, V = ricarica (sparo fuori schermo), X = pulsante B, frecce = croce direzionale. Mira senza correzioni.
   BIOS cercato accanto a Flycast o in una cartella `BIOS` vicina (anche `BIOS/dc`); se manca, quello interno di Flycast.
-- **Giochi PlayStation** (`app/psx_duckstation.py`): DuckStation, copia (circa 180 MB), impostazioni e memory card nostre in `emulatori/duckstation`.
+- **Giochi PlayStation** (`app/psx_duckstation.py`): DuckStation, copia (circa 180 MB), impostazioni e memory card nostre in `emulators/duckstation`.
   Pistola scelta per gioco secondo l'archivio di DuckStation: Justifier (Crypt Killer, Die Hard Trilogy, Lethal Enforcers, Project Horned Owl), GunCon per
   gli altri; Galaxian 3 e Moorhen 3 non hanno la pistola e usano il controller. V = sparo fuori schermo (Time Crisis: pulsante A, pedale), C = Start,
   frecce = croce direzionale. GunCon: Z = A, X = B; C preme A+B insieme (calibrazione, pausa) e Start su un controller nella porta 2.

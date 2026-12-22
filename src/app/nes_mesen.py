@@ -1,4 +1,4 @@
-"""NES con Mesen. Mesen tiene le impostazioni accanto al suo exe: ne usiamo una copia in ROOT/emulatori/mesen, con le nostre,
+"""NES con Mesen. Mesen tiene le impostazioni accanto al suo exe: ne usiamo una copia in ROOT/emulators/mesen, con le nostre,
 così quello dell'utente non viene toccato. La pistola giusta (Zapper, Bandai, tavoletta) la sceglie Mesen dal suo archivio dei giochi;
 per quelli che non conosce vale la Zapper impostata qui. La mira non va corretta: Mesen la calcola sulla sua immagine."""
 import json

@@ -5,8 +5,8 @@ from core.config import ROOT
 
 
 def own_copy(exe, folder, name):
-    """Copia exe in ROOT/emulatori/<folder>/<name> la prima volta e quando l'originale cambia. Restituisce la copia."""
-    copy = ROOT / "emulatori" / folder / name
+    """Copia exe in ROOT/emulators/<folder>/<name> la prima volta e quando l'originale cambia. Restituisce la copia."""
+    copy = ROOT / "emulators" / folder / name
     copy.parent.mkdir(parents=True, exist_ok=True)
     if not _same(exe, copy):
         shutil.copy2(exe, copy)
@@ -16,7 +16,7 @@ def own_copy(exe, folder, name):
 def own_folder(exe, folder, subfolders):
     """Come own_copy, ma con le librerie accanto all'exe e le sottocartelle indicate. L'exe si copia per ultimo: se la copia
     si interrompe, la volta dopo ricomincia."""
-    copy = ROOT / "emulatori" / folder / exe.name
+    copy = ROOT / "emulators" / folder / exe.name
     copy.parent.mkdir(parents=True, exist_ok=True)
     if not _same(exe, copy):
         for p in exe.parent.iterdir():

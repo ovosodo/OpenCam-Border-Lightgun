@@ -10,16 +10,16 @@ File inclusi:
 | `_internal\` | librerie: non toccare, deve stare accanto all'exe |
 | `config\` | impostazioni, elenco dei giochi, preferiti |
 | `licenze\` | licenze delle librerie incluse |
-| `LEGGIMI.md` | questo file |
+| `README.md` | questo file |
 | `THIRD_PARTY_NOTICES.md` | programmi e servizi di altri autori usati qui |
 
 Altre cartelle le crea il programma quando servono:
 
 | Cartella | A cosa serve |
 |---|---|
-| `copertine\` | anteprime scaricate con il pulsante Anteprime |
+| `covers\` | anteprime scaricate con il pulsante Anteprime |
 | `mame\` | tasti di gioco e bordo bianco per MAME |
-| `emulatori\` | impostazioni usate per Snes9x |
+| `emulators\` | impostazioni usate per Snes9x |
 | `logs\` | registro delle sessioni, utile se qualcosa non va |
 
 Versione: [numero e data]

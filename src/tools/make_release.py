@@ -1,6 +1,6 @@
-"""Prepara l'archivio da condividere: Rilascio/OpenCamLightgun_AAAA-MM-GG.zip. La cartella Dist personale viene solo letta.
+"""Prepara l'archivio da condividere: release/OpenCamLightgun_AAAA-MM-GG.zip. La cartella Dist personale viene solo letta.
 Entra solo ciò che è elencato qui: niente log, immagini della webcam, impostazioni, elenco giochi, anteprime, emulatori o ROM.
-Uso: crea_archivio.bat (prima crea_exe.bat, perché l'exe arriva da Dist)."""
+Uso: make_release.bat (prima build_exe.bat, perché l'exe arriva da Dist)."""
 import getpass
 import importlib.metadata as metadata
 import os
@@ -12,11 +12,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DIST, OUT = ROOT / "Dist" / "OpenCamLightgun", ROOT / "Rilascio"
+DIST, OUT = ROOT / "Dist" / "OpenCamLightgun", ROOT / "release"
 NAME = "OpenCamLightgun"
-README = ROOT / "docs" / "README_BOZZA.md"
+README = ROOT / "docs" / "MANUAL.md"
 COPY = ((DIST / f"{NAME}.exe", f"{NAME}.exe"), (DIST / "_internal", "_internal"),
-        (ROOT / "config" / "default.json", "config/default.json"), (README, "LEGGIMI.md"),
+        (ROOT / "config" / "default.json", "config/default.json"), (README, "README.md"),
         (ROOT / "docs" / "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_NOTICES.md"))
 PACKAGES = ("opencv-python", "numpy", "pillow", "pystray", "six", "pyinstaller")
 FORBIDDEN = re.compile(r"(local|giochi|games_cache)\.json$|\.log(\.1)?$|frame_latest|\.(zip|7z|chd|cdi|gdi|pbp|sfc|smc|nes)$|mame\.exe$|snes9x|mesen|flycast|duckstation|scph|dc_(boot|flash)", re.I)
@@ -62,7 +62,7 @@ def check(folder):
 
 def main():
     if not (DIST / f"{NAME}.exe").is_file():
-        raise SystemExit("[ERRORE] manca l'exe: esegui prima crea_exe.bat")
+        raise SystemExit("[ERRORE] manca l'exe: esegui prima build_exe.bat")
     folder = OUT / NAME
     if folder.exists():
         shutil.rmtree(folder)                              # cartella creata solo da questo programma
@@ -83,10 +83,10 @@ def main():
     print(f"Fatto: {archive}\n{files} file, {os.path.getsize(archive) / 1e6:.0f} MB")
     newest = max(p.stat().st_mtime for p in (ROOT / "src").rglob("*.py") if p.name != Path(__file__).name)
     if newest > (DIST / f"{NAME}.exe").stat().st_mtime:
-        print("ATTENZIONE: il codice è più recente dell'exe, esegui prima crea_exe.bat")
+        print("ATTENZIONE: il codice è più recente dell'exe, esegui prima build_exe.bat")
     todo = len(re.findall(r"\[[^\]]+\](?!\()", README.read_text(encoding="utf-8")))
     if todo:
-        print(f"ATTENZIONE: nel LEGGIMI restano {todo} punti da completare tra [parentesi quadre]")
+        print(f"ATTENZIONE: nel README restano {todo} punti da completare tra [parentesi quadre]")
 
 
 if __name__ == "__main__":

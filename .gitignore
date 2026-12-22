@@ -9,16 +9,16 @@ build/
 # dati personali e cose di altri: mai su GitHub
 config/giochi.json
 config/games_cache.json
-copertine/
-emulatori/
+covers/
+emulators/
 mame/
-Rilascio/
+release/
 references/
 wheels/
-versioni/
+versions/
 
 # diario di lavoro personale (nomi, percorsi, frasi)
 docs/PROGRESS.md
-# modello 3D: si pubblicano STL, STEP e STAMPA.md; non i doppioni (zip) né la pagina salvata di Printables
+# modello 3D: si pubblicano STL, STEP e PRINTING.md; non i doppioni (zip) né la pagina salvata di Printables
 docs/lightgun-model_files/*.zip
 docs/lightgun-model_files/*.pdf

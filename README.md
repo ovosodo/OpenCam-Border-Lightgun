@@ -72,13 +72,13 @@ Around the idea there is a complete application, designed to play **without putt
 git clone https://github.com/ovosodo/OpenCam-Border-Lightgun.git
 cd OpenCam-Border-Lightgun
 .\install.bat
-.\avvia_app.bat
+.\start_app.bat
 ```
 
 - `install.bat` creates the `.venv` environment, installs OpenCV and NumPy and runs the synthetic test, which must print `SUPERATO`
   (passed).
-- `avvia_app.bat` installs pystray and Pillow if missing and starts the application.
-- `crea_exe.bat` builds `Dist\OpenCamLightgun\` with PyInstaller: a self-contained folder with the executable.
+- `start_app.bat` installs pystray and Pillow if missing and starts the application.
+- `build_exe.bat` builds `Dist\OpenCamLightgun\` with PyInstaller: a self-contained folder with the executable.
 
 On first start you choose the MAME folder; **Cartella** (Folder) adds the other emulators, each with its games in a `ROMS` subfolder.
 Then point the webcam at the screen: when the lights are green the gun controls the mouse. If aiming does not lock, **Esposizione**
@@ -101,7 +101,7 @@ The application interface and the detailed documentation in `docs/` are currentl
 The hardware is deliberately simple: a webcam, a three-button USB mouse taken apart and a 3D-printed shell. The starting shell is the
 [LightGun model by Ptiwee](https://www.printables.com/model/1622320-lightgun) (CC BY 4.0), in
 [docs/lightgun-model_files](docs/lightgun-model_files/), with printing and assembly notes in
-[STAMPA.md](docs/lightgun-model_files/STAMPA.md). Adaptations for the webcam are in progress.
+[PRINTING.md](docs/lightgun-model_files/PRINTING.md). Adaptations for the webcam are in progress.
 
 ## Structure
 
@@ -114,7 +114,7 @@ The hardware is deliberately simple: a webcam, a three-button USB mouse taken ap
 | `src/ui/` | UI components (toolbar, on-screen keyboard, traffic lights, button test) |
 | `src/tests/` | synthetic detection test |
 | `src/tools/` | MAME layouts, ReShade preset, release archive |
-| `strumenti/` | test and diagnostic tools |
+| `scripts/` | test and diagnostic tools |
 | `reshade/` | border effect for games that cannot draw it themselves |
 | `config/default.json` | default settings |
 | `docs/` | manual, technical notes, third-party notices, 3D model (Italian) |

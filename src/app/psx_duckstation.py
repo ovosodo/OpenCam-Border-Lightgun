@@ -1,4 +1,4 @@
-"""PlayStation con DuckStation. Come per Mesen e Flycast usiamo una copia in ROOT/emulatori/duckstation con le nostre impostazioni; lì
+"""PlayStation con DuckStation. Come per Mesen e Flycast usiamo una copia in ROOT/emulators/duckstation con le nostre impostazioni; lì
 restano anche i salvataggi (memory card). L'immagine è 4:3 a tutta altezza e DuckStation calcola la mira su quella: nessuna correzione."""
 import re
 

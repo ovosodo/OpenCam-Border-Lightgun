@@ -1,7 +1,7 @@
 # Bordo in schermo intero esclusivo con ReShade
 
 In schermo intero esclusivo il gioco scrive direttamente sullo schermo e Windows non mostra nessuna finestra sopra:
-il nostro bordo a finestra (`gioco.bat`) sparisce. Soluzione usata anche dalla community Sinden: far disegnare il
+il nostro bordo a finestra (`scripts\game.bat`) sparisce. Soluzione usata anche dalla community Sinden: far disegnare il
 bordo **dentro il gioco** da ReShade (open source) con l'effetto **Border.fx** (SweetFX di CeeJay, licenza MIT;
 copia in `reshade/Shaders/Border.fx`, dal commit SweetFX 93ddf39).
 
@@ -16,13 +16,13 @@ causare un ban.
    - RetroArch: dipende dal driver video (`d3d11`, `gl`, `vulkan`).
 4. Tra i pacchetti di effetti seleziona **SweetFX by CeeJay.dk** (contiene Border.fx). In alternativa copia
    `reshade\Shaders\Border.fx` di questo progetto nella cartella `reshade-shaders\Shaders` dell'emulatore.
-5. Esegui `crea_preset_reshade.bat`: crea `reshade\OpenCamBorder.ini` con lo spessore e il colore del bordo della
+5. Esegui `scripts\make_reshade_preset.bat`: crea `reshade\OpenCamBorder.ini` con lo spessore e il colore del bordo della
    configurazione. Copialo nella cartella dell'emulatore.
 6. Avvia un gioco, premi **Home** per aprire ReShade, scegli il preset `OpenCamBorder.ini` in alto e verifica che
    **Border** sia attivo. Chiudi il pannello con Home: ReShade se lo ricorda.
 
 ## Uso
-- Avvia `gioco_reshade.bat` (modalità gioco senza bordo a finestra: il bordo c'è già nel gioco).
-- Se cambi lo spessore del bordo, rilancia `crea_preset_reshade.bat` e ricopia il preset.
+- Avvia `scripts\game_reshade.bat` (modalità gioco senza bordo a finestra: il bordo c'è già nel gioco).
+- Se cambi lo spessore del bordo, rilancia `scripts\make_reshade_preset.bat` e ricopia il preset.
 - Il bordo di Border.fx è in pixel della risoluzione del gioco: tieni l'emulatore alla risoluzione del desktop
   (in MAME niente cambio di risoluzione), altrimenti lo spessore non corrisponde a quello configurato.

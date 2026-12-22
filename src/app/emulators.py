@@ -72,7 +72,7 @@ def _merge_conf(text, changes):
 
 def _snes_command(exe, rom):
     """Parte dalle impostazioni dell'utente (audio, filtri...) e ci mette sopra quelle della pistola, in un file nostro."""
-    mine, conf = exe.parent / "snes9x.conf", ROOT / "emulatori" / "snes9x.conf"
+    mine, conf = exe.parent / "snes9x.conf", ROOT / "emulators" / "snes9x.conf"
     base = mine.read_text(encoding="utf-8", errors="replace") if mine.is_file() else ""
     conf.parent.mkdir(exist_ok=True)
     gun = _snes_gun(rom.stem)

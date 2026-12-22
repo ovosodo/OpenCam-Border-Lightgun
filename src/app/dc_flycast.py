@@ -1,4 +1,4 @@
-"""Dreamcast con Flycast. Come per Mesen usiamo una copia in ROOT/emulatori/flycast con le nostre impostazioni; lì restano anche
+"""Dreamcast con Flycast. Come per Mesen usiamo una copia in ROOT/emulators/flycast con le nostre impostazioni; lì restano anche
 i salvataggi (VMU). L'immagine è 4:3 a tutta altezza e Flycast calcola la mira su quella: nessuna correzione."""
 from app.emu_copy import own_copy
 

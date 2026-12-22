@@ -119,7 +119,7 @@ class ControlWindow:
                    "giochi. All'apertura avviene da sola, solo se ci sono file in piu' o in meno.",
                    lambda: self._scan(full=True))
         self.b_covers = bar.button("picture", "Anteprime", "Cerca online e scarica le anteprime mancanti nella cartella "
-                                   "copertine. Evidenziato = in corso; un altro clic ferma. Fonti: Arcade Database di "
+                                   "covers. Evidenziato = in corso; un altro clic ferma. Fonti: Arcade Database di "
                                    "motoschifo (adb.arcadeitalia.net) e libretro-thumbnails (GitHub); vengono inviati solo i "
                                    "nomi delle ROM.",
                                    self._toggle_covers)

@@ -1,9 +1,9 @@
-"""Copertine dei giochi: cartella copertine\\<nome rom>.png (o .jpg, .jpeg, .webp) accanto al programma."""
+"""Copertine dei giochi: cartella covers\\<nome rom>.png (o .jpg, .jpeg, .webp) accanto al programma."""
 from PIL import Image, ImageTk
 
 from core.config import ROOT
 
-COVERS = ROOT / "copertine"
+COVERS = ROOT / "covers"
 EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
 
 

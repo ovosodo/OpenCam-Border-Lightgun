@@ -7,7 +7,7 @@ ACTION_VK, START_VK, COIN_VK, EXIT_VK = 0x56, 0x43, 0x58, 0x1B          # V, C, 
 # tasto, pulsante del mouse montato nella pistola (app/gun_buttons.py), azione
 KEYS_TEXT = (("Spazio", "sinistro", "sparo"), ("V", "destro", "ricarica, granata, pedale"), ("C", "centrale", "Start, pausa"),
              ("X", "centrale", "moneta"), ("Esc", "centrale 1,5 s", "esci dal gioco"))
-# ricarica = sparo fuori schermo (dai driver di MAME e dalle guide dei giochi, vedi docs/COMANDI_PISTOLA.md)
+# ricarica = sparo fuori schermo (dai driver di MAME e dalle guide dei giochi, vedi docs/GUN_CONTROLS.md)
 EDGE_RELOAD = {"vcop2", "hotd", "lethalen", "area51", "area51mx", "maxforce", "le2"}
 CTRLR = "opencam"
 PORTS = (("P1_BUTTON2", "KEYCODE_LALT OR MOUSECODE_1_BUTTON3 OR GUNCODE_1_BUTTON2 OR KEYCODE_V"),

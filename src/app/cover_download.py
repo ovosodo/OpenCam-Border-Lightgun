@@ -1,7 +1,7 @@
 """Scarica le anteprime mancanti da Arcade Database (https://adb.arcadeitalia.net, di motoschifo), servizio pensato per i
 front-end. Regole del servizio: una sola connessione alla volta, un gioco per richiesta, citare la fonte.
 Per gli altri sistemi (app/emulators.py) usa le raccolte libretro-thumbnails su GitHub, con il nome del file del gioco.
-Vengono inviati solo i nomi brevi delle ROM. Le immagini finiscono in copertine\\<nome rom>.png."""
+Vengono inviati solo i nomi brevi delle ROM. Le immagini finiscono in covers\\<nome rom>.png."""
 import gzip
 import io
 import json

@@ -1,6 +1,6 @@
 # MAME
 
-`gioco_mame.bat` avvia tutto:
+`scripts\game_mame.bat` avvia tutto:
 1. genera `mame/artwork/<gioco>/default.lay`: vista grande quanto il monitor con il bordo bianco OpenCam sui lati e
    lo schermo del gioco (4:3) centrato dentro il bordo con una fascia nera di separazione; il bordo fa parte dell'immagine di MAME, quindi si vede anche
    in **schermo intero esclusivo**, senza ReShade né agganci;
