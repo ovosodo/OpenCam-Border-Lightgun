@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" font-family="Segoe UI, Arial, sans-serif" font-size="15">
+  <rect width="900" height="340" fill="#1e1e1e"/>
+  <!-- 1. schermo con cornice -->
+  <text x="30" y="34" fill="#ddd" font-weight="bold">1. The screen, with the white border</text>
+  <rect x="30" y="55" width="250" height="160" fill="#fff"/>
+  <rect x="42" y="67" width="226" height="136" fill="#3a4a5c"/>
+  <text x="155" y="140" fill="#9fb3c8" text-anchor="middle">game</text>
+  <circle cx="190" cy="118" r="9" fill="none" stroke="#ff3030" stroke-width="2.5"/>
+  <line x1="180" y1="118" x2="200" y2="118" stroke="#ff3030" stroke-width="2.5"/>
+  <line x1="190" y1="108" x2="190" y2="128" stroke="#ff3030" stroke-width="2.5"/>
+  <text x="30" y="245" fill="#aaa">Known corners: (0,0) … (1920,1080)</text>
+  <!-- 2. vista webcam -->
+  <text x="330" y="34" fill="#ddd" font-weight="bold">2. What the webcam sees</text>
+  <rect x="330" y="55" width="250" height="160" fill="#111" stroke="#555"/>
+  <polygon points="365,75 545,92 538,195 372,210" fill="#fff"/>
+  <polygon points="376,86 534,101 528,186 382,199" fill="#3a4a5c"/>
+  <polygon points="365,75 545,92 538,195 372,210" fill="none" stroke="#2e9e44" stroke-width="2.5"/>
+  <g fill="#2e9e44"><circle cx="365" cy="75" r="5"/><circle cx="545" cy="92" r="5"/><circle cx="538" cy="195" r="5"/><circle cx="372" cy="210" r="5"/></g>
+  <line x1="445" y1="135" x2="465" y2="135" stroke="#ff3030" stroke-width="2.5"/>
+  <line x1="455" y1="125" x2="455" y2="145" stroke="#ff3030" stroke-width="2.5"/>
+  <text x="330" y="245" fill="#aaa">4 corners found + frame centre</text>
+  <!-- 3. mouse -->
+  <text x="630" y="34" fill="#ddd" font-weight="bold">3. Homography → mouse</text>
+  <text x="630" y="80" fill="#ccc">H = perspective transform</text>
+  <text x="630" y="104" fill="#ccc">from the 4 seen corners to the 4 real ones</text>
+  <text x="630" y="146" fill="#ccc">aim point = H × centre</text>
+  <text x="630" y="188" fill="#ccc">→ cursor in absolute position</text>
+  <text x="630" y="245" fill="#aaa">recomputed every frame</text>
+  <g stroke="#888" stroke-width="2" fill="#888">
+    <line x1="290" y1="135" x2="318" y2="135"/><polygon points="318,129 328,135 318,141"/>
+    <line x1="590" y1="135" x2="618" y2="135"/><polygon points="618,129 628,135 618,141"/>
+  </g>
+  <text x="450" y="300" fill="#ddd" text-anchor="middle" font-size="16">Distance, angle and tilt of the gun are already in the shape the webcam sees:</text>
+  <text x="450" y="324" fill="#ddd" text-anchor="middle" font-size="16">no special sensors, no recalibration when you move.</text>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "camera": {"index": 0, "width": 1280, "height": 720, "fps": 60, "fourcc": "MJPG", "backend": "dshow", "exposure": null,
+             "auto_mode": true, "min_fps": 25,
+             "modes": [["dshow", "MJPG", 1280, 720, 60], ["msmf", "MJPG", 1280, 720, 60], ["dshow", "MJPG", 640, 480, 60], ["msmf", "MJPG", 640, 480, 60], ["dshow", "YUY2", 640, 480, 30]],
+             "auto_sweep": true, "sweep": [-2, -3, -4, -5, -6, -7, -8, -9, -10, -11]},
+  "monitor": {"index": null},
+  "border": {"enabled": true, "thickness": 30, "margin": 0, "color": [255, 255, 255]},
+  "detector": {"use_otsu": true, "min_threshold": 140, "fixed_threshold": 200, "min_area_frac": 0.02, "blur": 3, "tophat": true, "tophat_frac": 0.05},
+  "corners": {"enabled": false, "blocks": 5, "colors": [[255, 0, 0], [0, 255, 0], [255, 0, 255], [0, 0, 255]], "names": ["rosso", "verde", "magenta", "blu"], "min_sat": 45, "min_val": 35},
+  "sensor_bar": {"enabled": false, "threshold": "auto", "calib": null},
+  "app": {"focus_processes": ["mame.exe"]},
+  "game": {"trigger_vk": 32, "crosshair": false, "hints": true},
+  "emulators": {"snes": {"exe": ""}},
+  "mame": {"exe": "", "game": "ptblank", "extra_args": []},
+  "filter": {"enabled": false, "min_cutoff": 1.0, "beta": 0.02},
+  "display": {"grid": false, "grid_divisions": 8, "pip": false, "status": false, "help": true, "guide": true}
+}

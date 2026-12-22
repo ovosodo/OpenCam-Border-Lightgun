@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+logs/
+config/local.json
+Dist/
+build/
+*.spec
+
+# dati personali e cose di altri: mai su GitHub
+config/giochi.json
+config/games_cache.json
+copertine/
+emulatori/
+mame/
+Rilascio/
+references/
+wheels/
+versioni/
+
+# diario di lavoro personale (nomi, percorsi, frasi)
+docs/PROGRESS.md
+# modello 3D: si pubblicano STL, STEP e STAMPA.md; non i doppioni (zip) né la pagina salvata di Printables
+docs/lightgun-model_files/*.zip
+docs/lightgun-model_files/*.pdf
