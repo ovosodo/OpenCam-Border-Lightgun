@@ -6,7 +6,7 @@
   "monitor": {"index": null},
   "border": {"enabled": true, "thickness": 30, "margin": 0, "color": [255, 255, 255]},
   "detector": {"use_otsu": true, "min_threshold": 140, "fixed_threshold": 200, "min_area_frac": 0.02, "blur": 3, "tophat": true, "tophat_frac": 0.05},
-  "corners": {"enabled": false, "blocks": 5, "colors": [[255, 0, 0], [0, 255, 0], [255, 0, 255], [0, 0, 255]], "names": ["rosso", "verde", "magenta", "blu"], "min_sat": 45, "min_val": 35},
+  "corners": {"enabled": false, "blocks": 5, "colors": [[255, 0, 0], [0, 255, 0], [255, 0, 255], [0, 0, 255]], "names": ["red", "green", "magenta", "blue"], "min_sat": 45, "min_val": 35},
   "sensor_bar": {"enabled": false, "threshold": "auto", "calib": null},
   "app": {"focus_processes": ["mame.exe"]},
   "game": {"trigger_vk": 32, "crosshair": false, "hints": true},

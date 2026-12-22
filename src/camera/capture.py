@@ -104,7 +104,7 @@ class Camera:
         fcc_s = "".join(ch for ch in (chr((fcc >> 8 * i) & 0xFF) for i in range(4)) if ch.isprintable())
         return {"width": int(c.get(cv2.CAP_PROP_FRAME_WIDTH)),
                 "height": int(c.get(cv2.CAP_PROP_FRAME_HEIGHT)),
-                "fps_dichiarati": c.get(cv2.CAP_PROP_FPS), "fourcc": fcc_s,
+                "fps_requested": c.get(cv2.CAP_PROP_FPS), "fourcc": fcc_s,
                 "backend": self.backend, "exposure": self.exposure}
 
     def _loop(self):
