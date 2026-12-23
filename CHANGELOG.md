@@ -9,6 +9,7 @@
   on where you aim; Time Crisis pedal on the right button.
 - **On-screen hints**: special controls written in the black bar next to the game, toggled by the **Hint** button.
 - Optional sensor bar toggle, log rotation (last 20 sessions), clean release archive (`make_release.bat`).
+- The aiming method is also available as a standalone library: [OpenCam](https://github.com/ovosodo/OpenCam).
 - **Everything in English**: window, tooltips, messages, logs and code. Game lists move to `config/games.json` (the old
   `config/giochi.json` is copied over automatically on the first start and left in place); `--game` replaces `--gioco`.
 - Real tests: Duck Hunt, House of the Dead 2, Point Blank, Resident Evil Survivor, about 93-99% valid frames.

@@ -36,7 +36,16 @@ Measured in real play sessions with an HP TrueVision HD webcam at 30 frames per 
 
 - about **99% valid frames** (border found and aim computed) in the games tested;
 - **6-19 ms** of processing per frame;
-- in synthetic tests, mean on-screen error below half a pixel.
+- in synthetic tests, mean on-screen error of about 0.7-1.1 pixels.
+
+### Only interested in the webcam part?
+
+The aiming method lives on its own in **[OpenCam](https://github.com/ovosodo/OpenCam)**: a small Python library (OpenCV and NumPy only) with
+examples, tests and the maths explained, ready to be used in any project. This repository is the light gun built on that idea: window,
+emulators, gun buttons and 3D model. For now it carries its own copy of the aiming code.
+
+- Aiming, homography, border detection: contribute to [OpenCam](https://github.com/ovosodo/OpenCam).
+- Light gun, interface, emulators and games: contribute here.
 
 ## What makes it different
 
